@@ -42,8 +42,8 @@ const Dates = {
     if ([4, 5, 10].includes(mes)) {
       tipoTemporada = "media";
     } 
-    // 3. Comprobamos temporada alta: de julio (7) a septiembre (9)
-    else if (mes >= 7 && mes <= 9) {
+    // 3. Comprobamos temporada alta: de junio (6) a septiembre (9)
+    else if (mes >= 6 && mes <= 9) {
       // Dentro de la alta, distinguimos entre laborable (domingo a jueves) y finde (viernes y sábado)
       // En JS: 0 es Domingo, 1-4 de Lunes a Jueves. 5 es Viernes y 6 es Sábado.
       if (diaSemana >= 0 && diaSemana <= 4) {
