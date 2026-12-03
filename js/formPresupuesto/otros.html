@@ -1,6 +1,10 @@
 <script>
 let otroCount = 0; // contador de campos dinámicos
 const otrosContainer = $('otrosContainer'); 
+/**
+ * Añade al formulario una fila editable de concepto, precio y tipo de extra.
+ * @returns {void}
+ */
 function addOtro() {
   otroCount++;
 
@@ -27,6 +31,11 @@ function addOtro() {
   otrosContainer.appendChild(div);
 }
 
+/**
+ * Elimina del formulario una fila de extra por su identificador.
+ * @param {string} id Identificador HTML de la fila.
+ * @returns {void}
+ */
 function removeOtro(id) {
   const div = $(id);
   if (div) div.remove();

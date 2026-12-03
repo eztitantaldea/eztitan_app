@@ -5,6 +5,12 @@
  */
 
 const Dates = {
+  /**
+   * Descompone las fechas DD/MM/AAAA y añade los nombres de mes localizados.
+   * @param {string} inicio Fecha inicial.
+   * @param {string} [fin] Fecha final opcional.
+   * @returns {Object} Día o rango de días, mes en español/euskera, mes y año.
+   */
   parse(inicio, fin) {
     const [eguna, hila, urtea] = inicio.split("/");
     const [egunaAmaiera] = fin ? fin.split("/") : [];
@@ -20,6 +26,11 @@ const Dates = {
     };
   },
 
+  /**
+   * Clasifica una fecha según temporada y día de la semana.
+   * @param {string} fechaInput Fecha en formato DD/MM/AAAA.
+   * @returns {'baja'|'media'|'alta_laborable'|'alta_finde'} Temporada aplicable.
+   */
   obtenerTipoTemporada(fechaInput) {
     // Asegurarnos de que trabajamos con un objeto Date
     const [eguna, hila, urtea] = fechaInput.split("/");

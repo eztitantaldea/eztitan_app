@@ -3,10 +3,19 @@
  * Se ejecuta al enviar el formulario y coordina el flujo completo:
  * parseo de datos, validaciones, cálculo de precios y generación del presupuesto.
  */
+/**
+ * Devuelve el entorno de despliegue asociado a la URL de esta aplicación.
+ * @returns {'PLAY'|'WORK'} Clave del entorno configurado.
+ */
 function getEnvironment() {
   return ScriptApp.getService().getUrl().includes('/dev') ? 'PLAY' : 'WORK';
 }
 
+/**
+ * Atiende una petición GET: muestra la aplicación o resuelve una acción web.
+ * @param {Object} e Evento GET con los parámetros de consulta.
+ * @returns {Object} HtmlOutput o TextOutput para la respuesta.
+ */
 function doGet(e) {
   Session.getActiveUser()
   const action = e.parameter.action;
@@ -54,6 +63,12 @@ function doGet(e) {
 }
 
 
+/**
+ * Convierte los datos del formulario en un documento PDF y devuelve sus enlaces.
+ * @param {Object} rawData Valores originales del formulario.
+ * @param {string} doctype Tipo de documento: aurrekontua, faktura o kontratua.
+ * @returns {Object} Identificador, nombre y enlaces del PDF creado.
+ */
 function submitDokumentua(rawData, doctype) {
   try {
     const env_data = CONFIG.ENVIRONMENTS[getEnvironment()];
@@ -70,6 +85,12 @@ function submitDokumentua(rawData, doctype) {
   }
 }
 
+/**
+ * Evalúa una plantilla HTML e inserta los parámetros indicados.
+ * @param {string} filename Nombre de la plantilla, sin extensión.
+ * @param {Object} [params={}] Variables que se asignarán a la plantilla.
+ * @returns {string} HTML generado por la plantilla.
+ */
 function include(filename, params = {}) {
   const tpl = HtmlService.createTemplateFromFile(filename);
 

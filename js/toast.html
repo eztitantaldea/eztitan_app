@@ -1,4 +1,8 @@
 <script>
+/**
+ * API del aviso temporal: mostrar un mensaje o cerrar el aviso actual.
+ * @returns {{show: Function, hide: Function}} Acciones para controlar el aviso.
+ */
 const Toast = (() => {
   let timeout = null;
 
@@ -6,6 +10,13 @@ const Toast = (() => {
   const text = $('toastText');
   const spinner = $('toastSpinner');
 
+  /**
+   * Muestra un aviso y, excepto en modo carga, lo oculta tras un intervalo.
+   * @param {string} message Texto que se mostrará.
+   * @param {string} [type='success'] Clase visual del aviso.
+   * @param {number} [duration=4000] Duración en milisegundos.
+   * @returns {void}
+   */
   function show(message, type = 'success', duration = 4000) {
     text.textContent = message;
     toast.className = `toast show ${type}`;
@@ -17,6 +28,10 @@ const Toast = (() => {
     }
   }
 
+  /**
+   * Oculta el aviso actual.
+   * @returns {void}
+   */
   function hide() {
     toast.classList.remove('show');
   }

@@ -23,6 +23,11 @@
   renderizarEkipoak(ENTORNO_GLOBAL.equipos, 'faktura');
   renderizarEkipoak(ENTORNO_GLOBAL.equipos, 'kontratua');
 
+  /**
+   * Muestra una sección principal y oculta las demás.
+   * @param {'menu'|'presupuesto'|'factura'|'contrato'} name Sección que se abrirá.
+   * @returns {void}
+   */
   function showSection(name) {
     Object.values(sections).forEach(s => s.classList.add('hidden'));
     sections[name === 'factura' ? 'submenuFactura' : name].classList.remove('hidden');
@@ -35,6 +40,12 @@
 
   btnMenu.onclick = () => showSection('menu');
 
+  /**
+   * Rellena el selector de duraciones de una sección.
+   * @param {Array<string|number>} duraciones Opciones de duración.
+   * @param {string} seccion Prefijo de la sección y de sus elementos HTML.
+   * @returns {void}
+   */
   function renderizarDuraciones(duraciones, seccion) {
     const contenedor = $(`${seccion}-listaIraupenas`);
     if (!contenedor) return;
@@ -42,6 +53,12 @@
   }
 
 
+  /**
+   * Rellena el selector de equipos de una sección.
+   * @param {Array<string>} equipos Opciones de equipo.
+   * @param {string} seccion Prefijo de la sección y de sus elementos HTML.
+   * @returns {void}
+   */
   function renderizarEkipoak(equipos, seccion) {
     const contenedor = $(`${seccion}-listaEkipoak`);
     if (!contenedor) return;

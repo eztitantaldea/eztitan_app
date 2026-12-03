@@ -5,6 +5,12 @@
  */
 
 const FormParser = {
+  /**
+   * Normaliza los campos del formulario y añade equipo, temporada y extras.
+   * @param {Object} v Valores originales enviados por el formulario.
+   * @param {Pricing} pricing Tarifas usadas para obtener el precio del equipo.
+   * @returns {Object} Datos normalizados para cálculos y generación del documento.
+   */
   parseFromObject(v, pricing) {
 
     const dateInfo = Dates.parse(v.dataInicio, v.dataFin);

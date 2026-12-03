@@ -1,4 +1,8 @@
 <script>
+/**
+ * Operaciones compartidas por los formularios y las listas de documentos.
+ * @returns {{submit: Function}} Acción pública para conectar un formulario.
+ */
 const DocumentUI = (() => {
   const pdfModal = $('pdfModal');
   const pdfIframe = $('pdfIframe');
@@ -9,6 +13,12 @@ const DocumentUI = (() => {
     pdfIframe.src = '';
   };
 
+  /**
+   * Normaliza los campos de un formulario al formato que espera Apps Script.
+   * @param {HTMLFormElement} form Formulario enviado.
+   * @param {string} docType Prefijo del formulario y tipo de documento.
+   * @returns {Object} Datos normalizados, incluidas fechas, radios y opciones.
+   */
   function getFormPayload(form, docType) {
     const prefix = `${docType}-`;
     const cleaned = Object.fromEntries(
@@ -32,6 +42,19 @@ const DocumentUI = (() => {
     };
   }
 
+  /**
+   * Registra el envío común y actualiza la lista según el resultado del servidor.
+   * @param {Object} options Formulario, tipo, lista, botón y callbacks opcionales.
+   * @param {HTMLFormElement} options.form Formulario que se escuchará.
+   * @param {string} options.docType Tipo de documento enviado.
+   * @param {Array<Object>} options.records Lista local de documentos creados.
+   * @param {HTMLButtonElement} options.submitButton Botón que se desactiva durante el envío.
+   * @param {string} options.successMessage Mensaje mostrado al completar el envío.
+   * @param {Function} [options.onSuccess] Callback con los datos del documento creado.
+   * @param {Function} [options.validate] Callback sin argumentos que devuelve boolean.
+   * @param {Function} [options.prepareData] Callback que transforma los datos normalizados.
+   * @returns {void}
+   */
   function submit({
     form, docType, records, submitButton, successMessage, onSuccess, validate, prepareData
   }) {
@@ -66,6 +89,13 @@ const DocumentUI = (() => {
     });
   }
 
+  /**
+   * Renderiza las filas de documentos y conecta sus acciones de abrir, descargar y borrar.
+   * @param {string} docType Tipo de documento asociado a la lista.
+   * @param {Array<Object>} records Documentos que se mostrarán.
+   * @param {Function} onDelete Callback con tipo, lista e índice del registro.
+   * @returns {void}
+   */
   function render(docType, records, onDelete) {
     const wrapper = $(`${docType}List`);
     const container = $(`${docType}Items`);
@@ -104,6 +134,12 @@ const DocumentUI = (() => {
     });
   }
 
+  /**
+   * Crea un botón de acción con el icono SVG indicado.
+   * @param {'view'|'download'|'delete'} action Acción asociada al botón.
+   * @param {string} path Trazado SVG del icono.
+   * @returns {HTMLButtonElement} Botón listo para insertar en la lista.
+   */
   function createActionButton(action, path) {
     const button = document.createElement('button');
     button.className = 'pdf-action-button';
@@ -113,6 +149,13 @@ const DocumentUI = (() => {
     return button;
   }
 
+  /**
+   * Solicita la eliminación de un documento y actualiza la lista si tiene éxito.
+   * @param {string} docType Tipo de documento.
+   * @param {Array<Object>} records Lista local que contiene el documento.
+   * @param {number} index Índice del documento en la lista.
+   * @returns {void}
+   */
   function remove(docType, records, index) {
     const record = records[index];
     if (!confirm(`Eliminar ${record.name}?`)) return;

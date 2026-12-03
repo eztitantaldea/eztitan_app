@@ -42,6 +42,10 @@ DocumentUI.submit({
   })
 });
 
+/**
+ * Valida el horario y los campos obligatorios del formulario de contrato.
+ * @returns {boolean} true si el horario y el formulario son válidos.
+ */
 function validarHorario() {
   const rawData = getFormData(formKontratua);
   const duration = getRadioValue('kontratua-iraupena');
@@ -53,6 +57,12 @@ function validarHorario() {
   return checkOrdutegia(schedule, duration) && formKontratua.checkValidity();
 }
 
+/**
+ * Comprueba que los pases no se solapen y sumen las horas contratadas.
+ * @param {Array<Array<string>>} ordutegia Pares de horas de inicio y fin.
+ * @param {string|number} iraupena Duración contratada en horas.
+ * @returns {boolean} true cuando el horario cumple las reglas del contrato.
+ */
 function checkOrdutegia(ordutegia, iraupena) {
   let duracionTotal = 0;
   const pases = [];

@@ -74,6 +74,11 @@
     </div>
 
     <? 
+    /**
+     * Capitaliza la primera letra de una etiqueta de tipo de documento.
+     * @param {string} s Texto que se va a capitalizar.
+     * @returns {string} Texto con la primera letra en mayúscula.
+     */
     function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); } 
     ?>
     <button id="<?= docType + '-btnSubmit' ?>" class="label-title generate-button" type="submit">Sortu <?= capitalize(docType) ?></button>

@@ -5,6 +5,15 @@
  */
 
 const Docs = {
+  /**
+   * Rellena la plantilla del tipo indicado, crea el PDF y devuelve sus enlaces.
+   * @param {Object} env_data Carpetas y plantillas del entorno activo.
+   * @param {Object} data Datos normalizados del documento.
+   * @param {Object} pricing Desglose de precios calculado.
+   * @param {Object} rawData Datos originales usados en metadatos y campos extra.
+   * @param {string} doctype aurrekontua, faktura o kontratua.
+   * @returns {{id: string, name: string, viewUrl: string, downloadUrl: string}} Datos del PDF creado.
+   */
   createDokumentua(env_data, data, pricing, rawData, doctype){
     const type = String(doctype || '').toLowerCase();
     let folderId;
@@ -87,6 +96,13 @@ const Docs = {
     };
   },
 
+  /**
+   * Construye el nombre, la carpeta y los metadatos de un presupuesto.
+   * @param {Object} data Datos normalizados del presupuesto.
+   * @param {Object} rawData Datos originales que se guardarán como descripción.
+   * @param {string} folderId Carpeta raíz de presupuestos.
+   * @returns {{descriptionData: Object, nombreFinal: string, folder: Object}} Datos para generar el archivo.
+   */
   createAurrekontua(data, rawData, folderId) {
     let nombreFinal = data.dokumentuIzena;
     if (data.incluirIraupena) nombreFinal += ` - ${data.iraupena}h`;
@@ -105,6 +121,13 @@ const Docs = {
     return { descriptionData, nombreFinal, folder: emitidoFolder };
   },
   
+  /**
+   * Añade número y datos de facturación a los marcadores de la plantilla.
+   * @param {Object} rawData Datos del cliente y del evento.
+   * @param {Object} map Marcadores del documento que se completarán.
+   * @param {string} folderId Carpeta raíz de facturas.
+   * @returns {{nombreFinal: string, folder: Object}} Nombre y carpeta de destino.
+   */
   createFaktura(rawData, map, folderId) {
     const hoy = new Date();
     const dd = String(hoy.getDate()).padStart(2, '0');
@@ -126,6 +149,13 @@ const Docs = {
     return { nombreFinal, folder: emitidoFolder };
   },
 
+  /**
+   * Completa los datos del cliente, fecha y horarios de un contrato.
+   * @param {Object} map Marcadores de la plantilla que se completarán.
+   * @param {Object} rawData Datos del cliente y de los pases.
+   * @param {Object} data Datos normalizados del evento.
+   * @returns {string} Nombre final del contrato.
+   */
   createKontratua(map, rawData, data) {
     let nombreFinal = data.dokumentuIzena;
 
@@ -159,6 +189,13 @@ const Docs = {
   }
 };
 
+/**
+ * Obtiene o crea la carpeta de emitidos del año y trimestre indicados.
+ * @param {string} folderID Identificador de la carpeta raíz.
+ * @param {string|number} year Año de la carpeta.
+ * @param {number|string} quarter Trimestre; vacío para devolver solo la carpeta anual.
+ * @returns {Object} Carpeta de Drive de destino.
+ */
 function getOrCreateEmitidoFolder(folderID, year, quarter) {
   const root = DriveApp.getFolderById(folderID);
 
@@ -178,6 +215,12 @@ function getOrCreateEmitidoFolder(folderID, year, quarter) {
   return emitidoFolder;
 }
 
+/**
+ * Busca una subcarpeta por nombre o la crea si aún no existe.
+ * @param {Object} parentFolder Carpeta de Drive donde buscar.
+ * @param {string} name Nombre de la subcarpeta.
+ * @returns {Object} Subcarpeta encontrada o recién creada.
+ */
 function getOrCreateSubfolder(parentFolder, name) {
   const folders = parentFolder.getFoldersByName(name);
   return folders.hasNext()
@@ -186,17 +229,32 @@ function getOrCreateSubfolder(parentFolder, name) {
 }
 
 
+/**
+ * Calcula el año y el trimestre correspondientes a una fecha.
+ * @param {Date} [date=new Date()] Fecha que se va a clasificar.
+ * @returns {{year: number, quarter: number}} Año y trimestre del 1 al 4.
+ */
 function getCurrentYearAndQuarter(date = new Date()) {
   const year = date.getFullYear();
   const quarter = Math.floor(date.getMonth() / 3) + 1;
   return { year, quarter };
 }
 
+/**
+ * Extrae el número inicial de factura del nombre de un archivo.
+ * @param {string} name Nombre del archivo.
+ * @returns {number|null} Número encontrado o null si el nombre no coincide.
+ */
 function extractFacturaNumber(name) {
   const match = name.match(/^(\d{1,6})\s+/) || name.match(/^(\d{1,6})\./);
   return match ? parseInt(match[1], 10) : null;
 }
 
+/**
+ * Busca el número de factura más alto entre las carpetas de emitidos.
+ * @param {Object} rootFolder Carpeta raíz de facturas en Drive.
+ * @returns {number} Número máximo encontrado, o cero si no hay facturas.
+ */
 function getLastFacturaNumberFast(rootFolder) {
   let max = 0;
   const years = rootFolder.getFolders();
@@ -221,6 +279,11 @@ function getLastFacturaNumberFast(rootFolder) {
   return max;
 }
 
+/**
+ * Devuelve el siguiente número de factura con seis dígitos.
+ * @param {string} folderId Carpeta raíz donde se archivan las facturas.
+ * @returns {string} Número correlativo, rellenado con ceros a la izquierda.
+ */
 function getNextFacturaNumber(folderId) {
   const rootFolder = DriveApp.getFolderById(folderId);
 
@@ -229,10 +292,19 @@ function getNextFacturaNumber(folderId) {
 }
 
 
+/**
+ * Envía a la papelera un documento de Drive.
+ * @param {string} fileId Identificador del archivo que se eliminará.
+ * @returns {void}
+ */
 function deleteDokumentua(fileId) {
   DriveApp.getFileById(fileId).setTrashed(true);
 }
 
+/**
+ * Lista los PDF de presupuestos disponibles para importar a una factura.
+ * @returns {Array<{id: string, name: string, url: string}>} Presupuestos encontrados.
+ */
 function obtenerPresupuestos() {
   const folderId = "1Rx0DGKlmVo1DvKwxrqprNsj4U_hno0Yf";
   const folder = DriveApp.getFolderById(folderId);
@@ -251,6 +323,11 @@ function obtenerPresupuestos() {
   return result;
 }
 
+/**
+ * Recupera y deserializa los datos guardados en la descripción de un presupuesto.
+ * @param {string} id Identificador del archivo en Drive.
+ * @returns {Object} Datos originales del presupuesto.
+ */
 function obtenerDatosPresupuesto(id){
   const file = DriveApp.getFileById(id);
   return JSON.parse(file.getDescription());

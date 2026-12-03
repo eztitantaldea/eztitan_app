@@ -5,6 +5,10 @@
  */
 
 class Pricing {
+  /**
+   * Carga la tabla de tarifas y deja los precios listos para consulta.
+   * @param {string} spreadsheetId Identificador de la hoja de cálculo.
+   */
   constructor(spreadsheetId) {
     try {
       const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
@@ -22,6 +26,11 @@ class Pricing {
     }
   }
 
+  /**
+   * Convierte las filas leídas de Sheets en mapas de duraciones y equipos.
+   * @param {Array<Array<*>>} rows Filas desde las columnas B hasta I.
+   * @returns {{duraciones: Object, equipos: Object}} Tarifas indexadas por clave.
+   */
   parsePrices(rows) {
     const duraciones = {};
     const equipos = {};
@@ -44,6 +53,11 @@ class Pricing {
     return { duraciones, equipos };
   }
 
+  /**
+   * Calcula el precio de duración, equipo, extras, IVA y total.
+   * @param {Object} data Datos normalizados por FormParser.
+   * @returns {{iraupenPrezioa: number, subtotala: number, iva: number, totala: number}} Desglose calculado.
+   */
   calculate(data) {
     const iraupenPrezioa =
       this.prices.duraciones[data.iraupena] + data.prezioGehigarria;

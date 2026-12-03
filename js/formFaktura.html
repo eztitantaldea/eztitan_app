@@ -29,6 +29,10 @@ btnDesdePresupuesto.addEventListener('click', () => {
 
 btnCancelar.onclick = () => modal.classList.add('hidden');
 
+/**
+ * Prepara el formulario de factura y limpia los datos anteriores.
+ * @returns {void}
+ */
 function iniciarFormularioFactura() {
   ['faktura-btnIncluirHaizeak', 'faktura-btnIncluirIraupena', 'faktura-btnIncluirEkipoa']
     .forEach(id => $(id).classList.add('hidden'));
@@ -39,6 +43,10 @@ function iniciarFormularioFactura() {
   limpiarFormulario();
 }
 
+/**
+ * Abre el selector y carga los presupuestos disponibles si no están en caché.
+ * @returns {void}
+ */
 function mostrarSelectorPresupuesto() {
   modal.classList.remove('hidden');
   spinner.classList.remove('hidden');
@@ -66,6 +74,11 @@ function mostrarSelectorPresupuesto() {
     .obtenerPresupuestos();
 }
 
+/**
+ * Dibuja las opciones de presupuesto y su estado vacío.
+ * @param {Array<{id: string, name: string}>} presupuestos Presupuestos disponibles.
+ * @returns {void}
+ */
 function renderListaPresupuestos(presupuestos) {
   spinner.classList.add('hidden');
   lista.classList.remove('hidden');
@@ -92,6 +105,11 @@ function renderListaPresupuestos(presupuestos) {
   });
 }
 
+/**
+ * Recupera los datos de un presupuesto y los carga en el formulario de factura.
+ * @param {string} presupuestoId Identificador del PDF de presupuesto en Drive.
+ * @returns {void}
+ */
 function rellenarFormularioConPresupuesto(presupuestoId) {
   google.script.run
     .withSuccessHandler(datos => {
@@ -105,6 +123,10 @@ function rellenarFormularioConPresupuesto(presupuestoId) {
     .obtenerDatosPresupuesto(presupuestoId);
 }
 
+/**
+ * Restablece los campos de cliente, evento, equipo y extras de la factura.
+ * @returns {void}
+ */
 function limpiarFormulario() {
   ['bezeroa', 'ifk', 'helbidea', 'herria', 'probintzia', 'dataInicio', 'precioSon']
     .forEach(field => $(`faktura-${field}`).value = '');
@@ -117,6 +139,11 @@ function limpiarFormulario() {
     .forEach(field => $(`faktura-${field}`).checked = false);
 }
 
+/**
+ * Completa el formulario con los datos importados desde un presupuesto.
+ * @param {Object} datos Datos guardados en la descripción del archivo.
+ * @returns {void}
+ */
 function rellenarFormulario(datos) {
   $('faktura-herria').value = datos.herria || '';
   $('faktura-probintzia').value = datos.probintzia || '';
@@ -139,6 +166,11 @@ function rellenarFormulario(datos) {
   }
 }
 
+/**
+ * Convierte una fecha DD/MM/AAAA al formato requerido por input[type=date].
+ * @param {string} fecha Fecha en formato DD/MM/AAAA.
+ * @returns {string} Fecha AAAA-MM-DD o cadena vacía si no hay fecha.
+ */
 function convertirFechaISO(fecha) {
   if (!fecha) return '';
   const [dia, mes, anio] = fecha.split('/');

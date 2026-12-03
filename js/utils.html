@@ -1,21 +1,49 @@
 <script>
+  /**
+   * Busca un elemento HTML por su atributo id.
+   * @param {string} id Identificador HTML.
+   * @returns {HTMLElement|null} Elemento encontrado o null.
+   */
   const $ = id => document.getElementById(id);
 
+  /**
+   * Convierte una fecha de un input HTML (AAAA-MM-DD) a DD/MM/AAAA.
+   * @param {string} value Fecha ISO o cadena vacía.
+   * @returns {string} Fecha formateada o cadena vacía.
+   */
   function formatDate(value) {
     if (!value) return "";
     const [y, m, d] = value.split("-");
     return `${d}/${m}/${y}`;
   }
 
+  /**
+   * Obtiene el valor seleccionado de un grupo de radios.
+   * @param {string} name Atributo name del grupo.
+   * @returns {string} Valor seleccionado o cadena vacía.
+   */
   function getRadioValue(name) {
     const el = document.querySelector(`input[name="${name}"]:checked`);
     return el ? el.value : "";
   }
 
+  /**
+   * Convierte los campos exitosos de un formulario en un objeto clave-valor.
+   * @param {HTMLFormElement} form Formulario que se va a leer.
+   * @returns {Object} Valores incluidos por FormData.
+   */
   function getFormData(form) {
     return Object.fromEntries(new FormData(form));
   }
 
+  /**
+   * Renderiza un grupo de radios y sus etiquetas dentro del contenedor indicado.
+   * @param {HTMLElement} container Elemento donde se insertarán las opciones.
+   * @param {Array<string|number>} values Valores disponibles.
+   * @param {string} name Atributo name compartido por los radios.
+   * @param {string} [labelSuffix=''] Texto que se añade a cada etiqueta.
+   * @returns {void}
+   */
   function renderRadioOptions(container, values, name, labelSuffix = '') {
     container.replaceChildren();
 
