@@ -7,31 +7,31 @@
   <link rel="icon" type="image/png"
         href="https://drive.google.com/uc?export=view&id=1HFTZqhslkDuUbvM8Seir1eN40GOwu15S">
 
-  <?!= include('css_styles'); ?>
+  <?!= txertatu('css_styles'); ?>
 </head>
 <script>
-  const ENTORNO_GLOBAL = JSON.parse("<?= JSON.stringify(global) ?>");
+  const INGURUNE_GLOBALA = JSON.parse("<?= JSON.stringify(datuOrokorrak) ?>");
 </script>
 
 <body>
 
-  <?!= include('partials/menu'); ?>
+  <?!= txertatu('partials/menu'); ?>
 
-  <?!= include('partials/presupuesto'); ?>
-  <?!= include('partials/factura'); ?>
-  <?!= include('partials/contrato'); ?>
+  <?!= txertatu('partials/presupuesto'); ?>
+  <?!= txertatu('partials/factura'); ?>
+  <?!= txertatu('partials/contrato'); ?>
 
-  <?!= include('partials/toast'); ?>
-  <?!= include('partials/selectorPresupuestos'); ?>
+  <?!= txertatu('partials/toast'); ?>
+  <?!= txertatu('partials/selectorPresupuestos'); ?>
 
-  <?!= include('js/utils'); ?>
-  <?!= include('js/toast'); ?>
-  <?!= include('js/documents'); ?>
-  <?!= include('js/ui'); ?>
-  <?!= include('js/formPresupuesto'); ?>
-  <?!= include('js/formPresupuesto/otros'); ?>
-  <?!= include('js/formFaktura'); ?>
-  <?!= include('js/formKontratua'); ?>
+  <?!= txertatu('js/utils'); ?>
+  <?!= txertatu('js/toast'); ?>
+  <?!= txertatu('js/documents'); ?>
+  <?!= txertatu('js/ui'); ?>
+  <?!= txertatu('js/formPresupuesto'); ?>
+  <?!= txertatu('js/formPresupuesto/otros'); ?>
+  <?!= txertatu('js/formFaktura'); ?>
+  <?!= txertatu('js/formKontratua'); ?>
 
 </body>
 </html>

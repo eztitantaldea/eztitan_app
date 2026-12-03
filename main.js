@@ -1,103 +1,106 @@
 /**
- * Punto de entrada del script.
- * Se ejecuta al enviar el formulario y coordina el flujo completo:
- * parseo de datos, validaciones, cálculo de precios y generación del presupuesto.
+ * Sarrerako eskaerak bideratu eta dokumentuak sortzeko zerbitzuak koordinatzen ditu.
  */
+
 /**
- * Devuelve el entorno de despliegue asociado a la URL de esta aplicación.
- * @returns {'PLAY'|'WORK'} Clave del entorno configurado.
+ * Uneko Apps Script hedapenari dagokion ingurunea itzultzen du.
+ * @returns {'PROBA'|'LAN'} Konfigurazioan erabiltzen den ingurune-gakoa.
  */
-function getEnvironment() {
-  return ScriptApp.getService().getUrl().includes('/dev') ? 'PLAY' : 'WORK';
+function inguruneaLortu_() {
+  return ScriptApp.getService().getUrl().includes('/dev') ? 'PROBA' : 'LAN';
 }
 
 /**
- * Atiende una petición GET: muestra la aplicación o resuelve una acción web.
- * @param {Object} e Evento GET con los parámetros de consulta.
- * @returns {Object} HtmlOutput o TextOutput para la respuesta.
+ * GET eskaerak kudeatu: aplikazioa erakutsi edo deskarga-ekintza ebatzi.
+ * @param {Object} e Kontsulta-parametroak dituen GET gertaera.
+ * @returns {Object} HtmlOutput edo TextOutput erantzuna.
  */
 function doGet(e) {
-  Session.getActiveUser()
-  const action = e.parameter.action;
+  Session.getActiveUser();
+  const ekintza = e.parameter.action;
 
-  if (!action) {
-    const environment = CONFIG.ENVIRONMENTS[getEnvironment()];
-    const pricing = new Pricing(environment.PRICING_SHEET_ID);
-    const template = HtmlService.createTemplateFromFile('index')
-    template.global = {
-      "duraciones": Object.keys(pricing.prices.duraciones),
-      "equipos": Object.keys(pricing.prices.equipos)
-    }
-    return template
+  if (!ekintza) {
+    const inguruneKonfigurazioa = KONFIGURAZIOA.INGURUNEAK[inguruneaLortu_()];
+    const prezioKalkulagailua = new PrezioKalkulagailua(inguruneKonfigurazioa.PREZIO_ORRI_ID);
+    const txantiloia = HtmlService.createTemplateFromFile('index');
+    txantiloia.datuOrokorrak = {
+      iraupenak: Object.keys(prezioKalkulagailua.tarifak.iraupenak),
+      ekipoak: Object.keys(prezioKalkulagailua.tarifak.ekipoak)
+    };
+
+    return txantiloia
       .evaluate()
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
 
-  if (action === "download") {
-    const fileId = e.parameter.id;
-    if (!fileId) {
-      return ContentService.createTextOutput("No se proporcionó id")
+  if (ekintza === 'download') {
+    const fitxategiId = e.parameter.id;
+    if (!fitxategiId) {
+      return ContentService.createTextOutput('No se proporcionó id')
         .setMimeType(ContentService.MimeType.TEXT)
-        .setHeader("Access-Control-Allow-Origin", "*");
+        .setHeader('Access-Control-Allow-Origin', '*');
     }
 
     try {
-      const file = DriveApp.getFileById(fileId);
-      const blob = file.getBlob();
+      const fitxategia = DriveApp.getFileById(fitxategiId);
+      const edukia = fitxategia.getBlob();
 
       return ContentService
-        .createTextOutput(blob.getBytes())
-        .setMimeType(blob.getContentType())
-        .setHeader("Access-Control-Allow-Origin", "*");
-
-    } catch (err) {
-      return ContentService.createTextOutput("Error: " + err.message)
+        .createTextOutput(edukia.getBytes())
+        .setMimeType(edukia.getContentType())
+        .setHeader('Access-Control-Allow-Origin', '*');
+    } catch (errorea) {
+      return ContentService.createTextOutput(`Error: ${errorea.message}`)
         .setMimeType(ContentService.MimeType.TEXT)
-        .setHeader("Access-Control-Allow-Origin", "*");
+        .setHeader('Access-Control-Allow-Origin', '*');
     }
   }
 
-  return ContentService.createTextOutput("Acción desconocida")
+  return ContentService.createTextOutput('Acción desconocida')
     .setMimeType(ContentService.MimeType.TEXT)
-    .setHeader("Access-Control-Allow-Origin", "*");
+    .setHeader('Access-Control-Allow-Origin', '*');
 }
 
-
 /**
- * Convierte los datos del formulario en un documento PDF y devuelve sus enlaces.
- * @param {Object} rawData Valores originales del formulario.
- * @param {string} doctype Tipo de documento: aurrekontua, faktura o kontratua.
- * @returns {Object} Identificador, nombre y enlaces del PDF creado.
+ * Jatorrizko inprimaki-datuetatik PDF dokumentua sortu eta estekak itzultzen ditu.
+ * @param {Object} jatorrizkoDatuak Inprimakiak bidalitako gako originalak.
+ * @param {string} dokumentuMota aurrekontua, faktura edo kontratua.
+ * @returns {Object} Sortutako fitxategiaren identifikatzailea, izena eta estekak.
  */
-function submitDokumentua(rawData, doctype) {
+function submitDokumentua(jatorrizkoDatuak, dokumentuMota) {
   try {
-    const env_data = CONFIG.ENVIRONMENTS[getEnvironment()];
-    const pricing = new Pricing(env_data.PRICING_SHEET_ID);
-    const parsed = FormParser.parseFromObject(rawData, pricing);
-    const prices = pricing.calculate(parsed);
+    const inguruneKonfigurazioa = KONFIGURAZIOA.INGURUNEAK[inguruneaLortu_()];
+    const prezioKalkulagailua = new PrezioKalkulagailua(inguruneKonfigurazioa.PREZIO_ORRI_ID);
+    const datuNormalizatuak = InprimakiIrakurlea.inprimakikoDatuakNormalizatu(
+      jatorrizkoDatuak,
+      prezioKalkulagailua
+    );
+    const prezioEmaitzak = prezioKalkulagailua.prezioakKalkulatu(datuNormalizatuak);
 
-    const file = Docs.createDokumentua(env_data, parsed, prices, rawData, doctype);
-
-    return file;
-  } catch (err) {
-    Logger.log(err);
-    throw err;
+    return DokumentuSortzailea.dokumentuaSortu(
+      inguruneKonfigurazioa,
+      datuNormalizatuak,
+      prezioEmaitzak,
+      jatorrizkoDatuak,
+      dokumentuMota
+    );
+  } catch (errorea) {
+    Logger.log(errorea);
+    throw errorea;
   }
 }
 
 /**
- * Evalúa una plantilla HTML e inserta los parámetros indicados.
- * @param {string} filename Nombre de la plantilla, sin extensión.
- * @param {Object} [params={}] Variables que se asignarán a la plantilla.
- * @returns {string} HTML generado por la plantilla.
+ * HTML txantiloia ebaluatu eta emandako aldagaiak bertan ezartzen ditu.
+ * @param {string} txantiloiIzena Luzapenik gabeko txantiloi-izena.
+ * @param {Object} [parametroak={}] Txantiloian ezarri beharreko aldagaiak.
+ * @returns {string} Ebaluatutako HTML edukia.
  */
-function include(filename, params = {}) {
-  const tpl = HtmlService.createTemplateFromFile(filename);
-
-  // inyectamos variables
-  Object.keys(params).forEach(key => {
-    tpl[key] = params[key];
+function txertatu(txantiloiIzena, parametroak = {}) {
+  const txantiloia = HtmlService.createTemplateFromFile(txantiloiIzena);
+  Object.keys(parametroak).forEach(gakoa => {
+    txantiloia[gakoa] = parametroak[gakoa];
   });
 
-  return tpl.evaluate().getContent();
+  return txantiloia.evaluate().getContent();
 }

@@ -1,31 +1,25 @@
 /**
- * Funciones auxiliares reutilizables.
- * Incluye utilidades genéricas como capitalización de textos
- * y helpers comunes a todo el proyecto.
+ * Testu eta diru-kopuruetarako laguntza-funtzioak.
  */
-
-
-const Utils = {
+const Tresnak = {
   /**
-   * Capitaliza cada palabra y convierte el resto de sus letras a minúsculas.
-   * @param {string} text Texto que se va a normalizar.
-   * @returns {string} Texto capitalizado.
+   * Hitz bakoitzaren lehen letra larriz idazten du.
+   * @param {string} testua Normalizatu beharreko testua.
+   * @returns {string} Hitz bakoitza letra larriz hasita duen testua.
    */
-  capitalize(text) {
-    return text
-      .split(" ")
-      .map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase())
-      .join(" ");
+  hitzakIzenLarrizIdatzi(testua) {
+    return testua
+      .split(' ')
+      .map(hitza => hitza.charAt(0).toUpperCase() + hitza.slice(1).toLowerCase())
+      .join(' ');
   },
-  
+
   /**
-   * Formatea un importe con dos decimales y el símbolo del euro.
-   * @param {number|null|undefined} value Importe que se va a mostrar.
-   * @returns {string} Importe formateado o cadena vacía si no hay valor.
+   * Zenbaki bat bi dezimalekin eta euroaren ikurrarekin formateatzen du.
+   * @param {number|null|undefined} balioa Formateatu beharreko kopurua.
+   * @returns {string} Kopuru formateatua edo kate hutsa baliorik ez badago.
    */
-  formatEuro(value) {
-    return value != null
-      ? `${Number(value).toFixed(2)} €`
-      : "";
+  euroakFormateatu(balioa) {
+    return balioa != null ? `${Number(balioa).toFixed(2)} €` : '';
   }
 };

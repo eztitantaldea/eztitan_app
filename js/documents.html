@@ -1,179 +1,190 @@
 <script>
 /**
- * Operaciones compartidas por los formularios y las listas de documentos.
- * @returns {{submit: Function}} Acción pública para conectar un formulario.
+ * Inprimaki eta dokumentu-zerrendetarako eragiketa partekatuak.
+ * @returns {{bidali: Function}} Inprimakia konektatzeko ekintza.
  */
-const DocumentUI = (() => {
-  const pdfModal = $('pdfModal');
-  const pdfIframe = $('pdfIframe');
-  const pdfClose = $('pdfClose');
+const DokumentuUI = (() => {
+  const pdfLeihoa = $('pdfModal');
+  const pdfMarkoa = $('pdfIframe');
+  const pdfIxtekoBotoia = $('pdfClose');
 
-  pdfClose.onclick = () => {
-    pdfModal.classList.add('hidden');
-    pdfIframe.src = '';
+  pdfIxtekoBotoia.onclick = () => {
+    pdfLeihoa.classList.add('hidden');
+    pdfMarkoa.src = '';
   };
 
   /**
-   * Normaliza los campos de un formulario al formato que espera Apps Script.
-   * @param {HTMLFormElement} form Formulario enviado.
-   * @param {string} docType Prefijo del formulario y tipo de documento.
-   * @returns {Object} Datos normalizados, incluidas fechas, radios y opciones.
+   * Inprimakiko balioak Apps Script-ek espero duen datu-egiturara bihurtzen ditu.
+   * Jatorrizko gakoak gorde egiten dira, backendaren eta artxibatutako datuen kontratua baitira.
+   * @param {HTMLFormElement} inprimakia Bidalitako inprimakia.
+   * @param {string} dokumentuMota Inprimakiaren aurrizkia eta dokumentu-mota.
+   * @returns {Object} Data, irrati-botoi eta aukera balio normalizatuak.
    */
-  function getFormPayload(form, docType) {
-    const prefix = `${docType}-`;
-    const cleaned = Object.fromEntries(
-      Object.entries(getFormData(form))
-        .map(([key, value]) => [
-          key.startsWith(prefix) ? key.slice(prefix.length) : key,
-          value
+  function inprimakikoKargaPrestatu(inprimakia, dokumentuMota) {
+    const aurrizkia = `${dokumentuMota}-`;
+    const eremuak = Object.fromEntries(
+      Object.entries(inprimakikoDatuakLortu(inprimakia))
+        .map(([gakoa, balioa]) => [
+          gakoa.startsWith(aurrizkia) ? gakoa.slice(aurrizkia.length) : gakoa,
+          balioa
         ])
     );
 
     return {
-      ...cleaned,
-      dataInicio: formatDate(cleaned.dataInicio),
-      dataFin: formatDate(cleaned.dataFin),
-      iraupena: getRadioValue(`${docType}-iraupena`),
-      ekipoa: getRadioValue(`${docType}-ekipoa`),
-      incluirIraupena: state.incluirIraupena,
-      incluirEkipoa: state.incluirEkipoa,
-      incluirHaizeak: state.incluirHaizeak,
-      word: cleaned.mantenerWord === 'on'
+      ...eremuak,
+      dataInicio: dataFormateatu(eremuak.dataInicio),
+      dataFin: dataFormateatu(eremuak.dataFin),
+      iraupena: irratiBotoiarenBalioaLortu(`${dokumentuMota}-iraupena`),
+      ekipoa: irratiBotoiarenBalioaLortu(`${dokumentuMota}-ekipoa`),
+      incluirIraupena: egoera.iraupenaIzenburuan,
+      incluirEkipoa: egoera.ekipoaIzenburuan,
+      incluirHaizeak: egoera.haizeakIzenburuan,
+      word: eremuak.mantenerWord === 'on'
     };
   }
 
   /**
-   * Registra el envío común y actualiza la lista según el resultado del servidor.
-   * @param {Object} options Formulario, tipo, lista, botón y callbacks opcionales.
-   * @param {HTMLFormElement} options.form Formulario que se escuchará.
-   * @param {string} options.docType Tipo de documento enviado.
-   * @param {Array<Object>} options.records Lista local de documentos creados.
-   * @param {HTMLButtonElement} options.submitButton Botón que se desactiva durante el envío.
-   * @param {string} options.successMessage Mensaje mostrado al completar el envío.
-   * @param {Function} [options.onSuccess] Callback con los datos del documento creado.
-   * @param {Function} [options.validate] Callback sin argumentos que devuelve boolean.
-   * @param {Function} [options.prepareData] Callback que transforma los datos normalizados.
+   * Bidalketa komuna erregistratu eta emaitzaren arabera dokumentu-zerrenda eguneratzen du.
+   * @param {Object} aukerak Inprimakia, mota, zerrenda, botoia eta aukerako atzeradeiak.
+   * @param {HTMLFormElement} aukerak.inprimakia Entzun beharreko inprimakia.
+   * @param {string} aukerak.dokumentuMota Bidaltzen den dokumentu-mota.
+   * @param {Array<Object>} aukerak.erregistroak Sortutako dokumentuen zerrenda.
+   * @param {HTMLButtonElement} aukerak.bidaltzekoBotoia Bidalketan desgaituko den botoia.
+   * @param {string} aukerak.arrakastaMezua Bidalketa amaitzean erakutsiko den mezua.
+   * @param {Function} [aukerak.arrakastaEkintza] Sortutako dokumentuarekin deitzeko funtzioa.
+   * @param {Function} [aukerak.balidatu] Argumenturik gabe boolean itzultzen duen balidatzailea.
+   * @param {Function} [aukerak.datuakPrestatu] Inprimakiko datuak eraldatzeko funtzioa.
    * @returns {void}
    */
-  function submit({
-    form, docType, records, submitButton, successMessage, onSuccess, validate, prepareData
+  function bidali({
+    inprimakia,
+    dokumentuMota,
+    erregistroak,
+    bidaltzekoBotoia,
+    arrakastaMezua,
+    arrakastaEkintza,
+    balidatu,
+    datuakPrestatu
   }) {
-    form.addEventListener('submit', event => {
-      if (validate && !validate()) {
-        event.preventDefault();
-        form.reportValidity();
+    inprimakia.addEventListener('submit', gertaera => {
+      if (balidatu && !balidatu()) {
+        gertaera.preventDefault();
+        inprimakia.reportValidity();
         return;
       }
 
-      event.preventDefault();
-      submitButton.disabled = true;
+      gertaera.preventDefault();
+      bidaltzekoBotoia.disabled = true;
 
-      const formData = getFormPayload(form, docType);
-      const data = prepareData ? prepareData(formData) : formData;
-      const documentName = `${docType.charAt(0).toUpperCase()}${docType.slice(1)}`;
-      Toast.show(`${documentName} sortzen…`, 'loading');
+      const inprimakiDatuak = inprimakikoKargaPrestatu(inprimakia, dokumentuMota);
+      const zerbitzukoDatuak = datuakPrestatu
+        ? datuakPrestatu(inprimakiDatuak)
+        : inprimakiDatuak;
+      const dokumentuIzena = `${dokumentuMota.charAt(0).toUpperCase()}${dokumentuMota.slice(1)}`;
+      Jakinarazpena.erakutsi(`${dokumentuIzena} sortzen…`, 'loading');
 
       google.script.run
-        .withSuccessHandler(file => {
-          submitButton.disabled = false;
-          records.push(file);
-          if (onSuccess) onSuccess(file);
-          render(docType, records, remove);
-          Toast.show(successMessage, 'success');
+        .withSuccessHandler(fitxategia => {
+          bidaltzekoBotoia.disabled = false;
+          erregistroak.push(fitxategia);
+          if (arrakastaEkintza) arrakastaEkintza(fitxategia);
+          zerrendaMarraztu(dokumentuMota, erregistroak, ezabatu);
+          Jakinarazpena.erakutsi(arrakastaMezua, 'success');
         })
-        .withFailureHandler(error => {
-          submitButton.disabled = false;
-          Toast.show(error.message || 'Errorea', 'error');
+        .withFailureHandler(errorea => {
+          bidaltzekoBotoia.disabled = false;
+          Jakinarazpena.erakutsi(errorea.message || 'Errorea', 'error');
         })
-        .submitDokumentua(data, docType);
+        .submitDokumentua(zerbitzukoDatuak, dokumentuMota);
     });
   }
 
   /**
-   * Renderiza las filas de documentos y conecta sus acciones de abrir, descargar y borrar.
-   * @param {string} docType Tipo de documento asociado a la lista.
-   * @param {Array<Object>} records Documentos que se mostrarán.
-   * @param {Function} onDelete Callback con tipo, lista e índice del registro.
+   * Dokumentuen errenkadak marraztu eta ikusi, deskargatu eta ezabatzeko ekintzak lotzen ditu.
+   * @param {string} dokumentuMota Zerrendari dagokion dokumentu-mota.
+   * @param {Array<Object>} erregistroak Erakutsi beharreko dokumentuak.
+   * @param {Function} ezabatzeEkintza Dokumentu-mota, zerrenda eta indizea jasotzen ditu.
    * @returns {void}
    */
-  function render(docType, records, onDelete) {
-    const wrapper = $(`${docType}List`);
-    const container = $(`${docType}Items`);
-    const classPrefix = docType === 'aurrekontua' ? 'presupuesto' : docType;
+  function zerrendaMarraztu(dokumentuMota, erregistroak, ezabatzeEkintza) {
+    const zerrendaEdukiontzia = $(`${dokumentuMota}List`);
+    const elementuEdukiontzia = $(`${dokumentuMota}Items`);
+    const klaseAurrizkia = dokumentuMota === 'aurrekontua' ? 'presupuesto' : dokumentuMota;
 
-    wrapper.classList.toggle('hidden', records.length === 0);
-    container.replaceChildren();
+    zerrendaEdukiontzia.classList.toggle('hidden', erregistroak.length === 0);
+    elementuEdukiontzia.replaceChildren();
 
-    records.forEach((record, index) => {
-      const item = document.createElement('div');
-      item.className = `${classPrefix}-item`;
+    erregistroak.forEach((erregistroa, indizea) => {
+      const elementua = document.createElement('div');
+      elementua.className = `${klaseAurrizkia}-item`;
 
-      const name = document.createElement('span');
-      name.className = `${classPrefix}-name`;
-      name.textContent = record.name;
-      item.appendChild(name);
+      const izenEdukia = document.createElement('span');
+      izenEdukia.className = `${klaseAurrizkia}-name`;
+      izenEdukia.textContent = erregistroa.name;
+      elementua.appendChild(izenEdukia);
 
-      const actions = document.createElement('div');
-      actions.className = `${classPrefix}-actions`;
-      actions.append(
-        createActionButton('view', 'M12 5c-7 0-10 7-10 7s3 7 10 7 10-7 10-7-3-7-10-7zm0 12a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z'),
-        createActionButton('download', 'M12 3v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3h2zM5 19h14v2H5z'),
-        createActionButton('delete', 'M6 7h12l-1 14H7L6 7zm3-4h6l1 2H8l1-2z')
+      const ekintzaEdukiontzia = document.createElement('div');
+      ekintzaEdukiontzia.className = `${klaseAurrizkia}-actions`;
+      ekintzaEdukiontzia.append(
+        ekintzaBotoiaSortu('view', 'M12 5c-7 0-10 7-10 7s3 7 10 7 10-7 10-7-3-7-10-7zm0 12a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z'),
+        ekintzaBotoiaSortu('download', 'M12 3v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3h2zM5 19h14v2H5z'),
+        ekintzaBotoiaSortu('delete', 'M6 7h12l-1 14H7L6 7zm3-4h6l1 2H8l1-2z')
       );
-      item.appendChild(actions);
+      elementua.appendChild(ekintzaEdukiontzia);
 
-      const [viewButton, downloadButton, deleteButton] = actions.querySelectorAll('button');
-      viewButton.onclick = () => {
-        pdfIframe.src = record.viewUrl;
-        pdfModal.classList.remove('hidden');
+      const [ikustekoBotoia, deskargatzekoBotoia, ezabatzekoBotoia] =
+        ekintzaEdukiontzia.querySelectorAll('button');
+      ikustekoBotoia.onclick = () => {
+        pdfMarkoa.src = erregistroa.viewUrl;
+        pdfLeihoa.classList.remove('hidden');
       };
-      downloadButton.onclick = () => window.open(record.downloadUrl, '_blank');
-      deleteButton.onclick = () => onDelete(docType, records, index);
+      deskargatzekoBotoia.onclick = () => window.open(erregistroa.downloadUrl, '_blank');
+      ezabatzekoBotoia.onclick = () => ezabatzeEkintza(dokumentuMota, erregistroak, indizea);
 
-      container.appendChild(item);
+      elementuEdukiontzia.appendChild(elementua);
     });
   }
 
   /**
-   * Crea un botón de acción con el icono SVG indicado.
-   * @param {'view'|'download'|'delete'} action Acción asociada al botón.
-   * @param {string} path Trazado SVG del icono.
-   * @returns {HTMLButtonElement} Botón listo para insertar en la lista.
+   * SVG ikonoaren trazua duen ekintza-botoia sortzen du.
+   * @param {'view'|'download'|'delete'} ekintza Botoiari lotutako ekintza.
+   * @param {string} bidea SVGaren trazua.
+   * @returns {HTMLButtonElement} Zerrendan sartzeko botoia.
    */
-  function createActionButton(action, path) {
-    const button = document.createElement('button');
-    button.className = 'pdf-action-button';
-    button.type = 'button';
-    button.dataset.action = action;
-    button.innerHTML = `<svg class="button-icon" viewBox="0 0 24 24"><path d="${path}"/></svg>`;
-    return button;
+  function ekintzaBotoiaSortu(ekintza, bidea) {
+    const botoia = document.createElement('button');
+    botoia.className = 'pdf-action-button';
+    botoia.type = 'button';
+    botoia.dataset.action = ekintza;
+    botoia.innerHTML = `<svg class="button-icon" viewBox="0 0 24 24"><path d="${bidea}"/></svg>`;
+    return botoia;
   }
 
   /**
-   * Solicita la eliminación de un documento y actualiza la lista si tiene éxito.
-   * @param {string} docType Tipo de documento.
-   * @param {Array<Object>} records Lista local que contiene el documento.
-   * @param {number} index Índice del documento en la lista.
+   * Dokumentu bat ezabatzeko eskaera egiten du eta arrakastaz gero zerrenda eguneratzen du.
+   * @param {string} dokumentuMota Dokumentu-mota.
+   * @param {Array<Object>} erregistroak Dokumentua duen zerrenda.
+   * @param {number} indizea Zerrendako dokumentuaren indizea.
    * @returns {void}
    */
-  function remove(docType, records, index) {
-    const record = records[index];
-    if (!confirm(`Eliminar ${record.name}?`)) return;
+  function ezabatu(dokumentuMota, erregistroak, indizea) {
+    const erregistroa = erregistroak[indizea];
+    if (!confirm(`${erregistroa.name} ezabatu?`)) return;
 
-    const documentName = `${docType.charAt(0).toUpperCase()}${docType.slice(1)}`;
-    Toast.show(`${documentName} ezabatzen...`, 'loading');
+    const dokumentuIzena = `${dokumentuMota.charAt(0).toUpperCase()}${dokumentuMota.slice(1)}`;
+    Jakinarazpena.erakutsi(`${dokumentuIzena} ezabatzen...`, 'loading');
     google.script.run
       .withSuccessHandler(() => {
-        records.splice(index, 1);
-        render(docType, records, remove);
-        Toast.show(`${documentName} ezabatuta`, 'success');
+        erregistroak.splice(indizea, 1);
+        zerrendaMarraztu(dokumentuMota, erregistroak, ezabatu);
+        Jakinarazpena.erakutsi(`${dokumentuIzena} ezabatuta`, 'success');
       })
-      .withFailureHandler(error => {
-        Toast.show(error.message || 'Error al eliminar', 'error');
+      .withFailureHandler(errorea => {
+        Jakinarazpena.erakutsi(errorea.message || 'Ezabatzean errorea', 'error');
       })
-      .deleteDokumentua(record.id);
+      .deleteDokumentua(erregistroa.id);
   }
 
-  return { submit };
+  return { bidali };
 })();
 </script>

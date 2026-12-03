@@ -1,43 +1,40 @@
 <script>
-/**
- * API del aviso temporal: mostrar un mensaje o cerrar el aviso actual.
- * @returns {{show: Function, hide: Function}} Acciones para controlar el aviso.
- */
-const Toast = (() => {
-  let timeout = null;
-
-  const toast = $('toast');
-  const text = $('toastText');
-  const spinner = $('toastSpinner');
-
   /**
-   * Muestra un aviso y, excepto en modo carga, lo oculta tras un intervalo.
-   * @param {string} message Texto que se mostrará.
-   * @param {string} [type='success'] Clase visual del aviso.
-   * @param {number} [duration=4000] Duración en milisegundos.
-   * @returns {void}
+   * Aldi baterako jakinarazpenak erakutsi edo ezkutatzeko interfazea.
+   * @returns {{erakutsi: Function, ezkutatu: Function}} Jakinarazpenaren ekintzak.
    */
-  function show(message, type = 'success', duration = 4000) {
-    text.textContent = message;
-    toast.className = `toast show ${type}`;
-    spinner.classList.toggle('hidden', type !== 'loading');
+  const Jakinarazpena = (() => {
+    let ezkutatzekoTenporizadorea = null;
 
-    if (timeout) clearTimeout(timeout);
-    if (type !== 'loading') {
-      timeout = setTimeout(hide, duration);
+    const jakinarazpenEdukiontzia = $('toast');
+    const testuEdukia = $('toastText');
+    const kargatzeBiratzailea = $('toastSpinner');
+
+    /**
+     * Jakinarazpena erakutsi eta, kargatzen ari ez bada, denbora igarotzean ezkutatzen du.
+     * @param {string} mezua Erakutsiko den testua.
+     * @param {string} [mota='success'] Jakinarazpenaren ikusizko klasea.
+     * @param {number} [iraupena=4000] Milisegundoko iraupena.
+     * @returns {void}
+     */
+    function erakutsi(mezua, mota = 'success', iraupena = 4000) {
+      testuEdukia.textContent = mezua;
+      jakinarazpenEdukiontzia.className = `toast show ${mota}`;
+      kargatzeBiratzailea.classList.toggle('hidden', mota !== 'loading');
+
+      if (ezkutatzekoTenporizadorea) clearTimeout(ezkutatzekoTenporizadorea);
+      if (mota !== 'loading') {
+        ezkutatzekoTenporizadorea = setTimeout(ezkutatu, iraupena);
+      }
     }
-  }
 
-  /**
-   * Oculta el aviso actual.
-   * @returns {void}
-   */
-  function hide() {
-    toast.classList.remove('show');
-  }
+    /** Uneko jakinarazpena ezkutatzen du. */
+    function ezkutatu() {
+      jakinarazpenEdukiontzia.classList.remove('show');
+    }
 
-  $('toastClose').onclick = hide;
+    $('toastClose').onclick = ezkutatu;
 
-  return { show, hide };
-})();
+    return { erakutsi, ezkutatu };
+  })();
 </script>

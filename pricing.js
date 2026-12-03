@@ -1,77 +1,74 @@
 /**
- * Lógica de precios y cálculos económicos.
- * Determina el precio según duración, equipo y extras,
- * y calcula subtotal, IVA y total.
+ * Kalkulatu ekitaldiaren prezioak iraupenaren, ekipoaren eta gehigarrien arabera.
  */
-
-class Pricing {
+class PrezioKalkulagailua {
   /**
-   * Carga la tabla de tarifas y deja los precios listos para consulta.
-   * @param {string} spreadsheetId Identificador de la hoja de cálculo.
+   * Prezioen kalkulu-orria irakurri eta tarifak memorian gordetzen ditu.
+   * @param {string} prezioOrriId Kalkulu-orriaren identifikatzailea.
    */
-  constructor(spreadsheetId) {
+  constructor(prezioOrriId) {
     try {
-      const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
-      const sheet = spreadsheet.getSheetByName('2027');
-      if (!sheet) throw new Error('No existe la hoja de precios "2027".');
+      const kalkuluOrri = SpreadsheetApp.openById(prezioOrriId);
+      const orria = kalkuluOrri.getSheetByName('2027');
+      if (!orria) throw new Error('Ez da "2027" prezio-orria aurkitu.');
 
-      const rowCount = Math.max(0, sheet.getLastRow() - 2);
-      const rows = rowCount
-        ? sheet.getRange(3, 2, rowCount, 8).getValues()
+      const errenkadaKopurua = Math.max(0, orria.getLastRow() - 2);
+      const errenkadak = errenkadaKopurua
+        ? orria.getRange(3, 2, errenkadaKopurua, 8).getValues()
         : [];
-      this.prices = this.parsePrices(rows);
-    } catch (error) {
-      console.error(`Error al cargar los precios: ${error.message}`);
-      throw new Error(`No se pudieron cargar los precios: ${error.message}`);
+      this.tarifak = this.tarifakErrenkadetatikEraiki(errenkadak);
+    } catch (errorea) {
+      console.error(`Errorea prezioak kargatzean: ${errorea.message}`);
+      throw new Error(`Ezin izan dira prezioak kargatu: ${errorea.message}`);
     }
   }
 
   /**
-   * Convierte las filas leídas de Sheets en mapas de duraciones y equipos.
-   * @param {Array<Array<*>>} rows Filas desde las columnas B hasta I.
-   * @returns {{duraciones: Object, equipos: Object}} Tarifas indexadas por clave.
+   * Sheets-eko errenkadak iraupen- eta ekipo-tarifen mapetan bihurtzen ditu.
+   * @param {Array<Array<*>>} errenkadak B eta I zutabeen arteko balioak.
+   * @returns {{iraupenak: Object, ekipoak: Object}} Gakoen arabera antolatutako tarifak.
    */
-  parsePrices(rows) {
-    const duraciones = {};
-    const equipos = {};
+  tarifakErrenkadetatikEraiki(errenkadak) {
+    const iraupenak = {};
+    const ekipoak = {};
 
-    rows.forEach(row => {
-      if (row[0] !== '' && row[0] != null) {
-        duraciones[row[0]] = row[1];
+    errenkadak.forEach(errenkada => {
+      if (errenkada[0] !== '' && errenkada[0] != null) {
+        iraupenak[errenkada[0]] = errenkada[1];
       }
 
-      if (row[3] !== '' && row[3] != null) {
-        equipos[row[3]] = {
-          baja: row[4],
-          media: row[5],
-          alta_laborable: row[6],
-          alta_finde: row[7]
+      if (errenkada[3] !== '' && errenkada[3] != null) {
+        ekipoak[errenkada[3]] = {
+          baxua: errenkada[4],
+          ertaina: errenkada[5],
+          goikoLaneguna: errenkada[6],
+          goikoAsteburua: errenkada[7]
         };
       }
     });
 
-    return { duraciones, equipos };
+    return { iraupenak, ekipoak };
   }
 
   /**
-   * Calcula el precio de duración, equipo, extras, IVA y total.
-   * @param {Object} data Datos normalizados por FormParser.
-   * @returns {{iraupenPrezioa: number, subtotala: number, iva: number, totala: number}} Desglose calculado.
+   * Iraupenaren, ekipoaren, gehigarrien eta BEZaren prezioak kalkulatzen ditu.
+   * @param {Object} datuak InprimakiIrakurleak normalizatutako datuak.
+   * @returns {{iraupenarenPrezioa: number, subtotala: number, bez: number, totala: number}} Prezioen banakapena.
    */
-  calculate(data) {
-    const iraupenPrezioa =
-      this.prices.duraciones[data.iraupena] + data.prezioGehigarria;
-    const subtotala = data.data_gehigarriak.reduce(
-      (total, extra) => total + extra.price,
-      iraupenPrezioa + data.ekipo.price
+  prezioakKalkulatu(datuak) {
+    const iraupenarenPrezioa =
+      this.tarifak.iraupenak[datuak.iraupena] + datuak.prezioGehigarria;
+    const subtotala = datuak.gehigarriak.reduce(
+      (guztira, gehigarria) => guztira + gehigarria.prezioa,
+      iraupenarenPrezioa + datuak.ekipoa.prezioa
     );
-    const iva = Math.ceil(subtotala * CONFIG.IVA * 100) / 100;
+    const bez = Math.ceil(subtotala * KONFIGURAZIOA.BEZ * 100) / 100;
 
     return {
-      iraupenPrezioa,
+      iraupenarenPrezioa,
       subtotala,
-      iva,
-      totala: subtotala + iva
+      bez,
+      totala: subtotala + bez
     };
   }
 }

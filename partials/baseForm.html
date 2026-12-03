@@ -1,44 +1,44 @@
     <div class="field apartado">
-      <label class="label-title" for="<?= docType + '-herria' ?>">Herria <span class="required">*</span></label>
-      <input id="<?= docType + '-herria' ?>" name="<?= docType + '-herria' ?>" required>
+      <label class="label-title" for="<?= dokumentuMota + '-herria' ?>">Herria <span class="required">*</span></label>
+      <input id="<?= dokumentuMota + '-herria' ?>" name="<?= dokumentuMota + '-herria' ?>" required>
     </div>
 
     <div class="field apartado">
-      <label class="label-title" for="<?= docType + '-probintzia' ?>">Probintzia <span class="required">*</span></label>
-      <input id="<?= docType + '-probintzia' ?>" name="<?= docType + '-probintzia' ?>" required>
+      <label class="label-title" for="<?= dokumentuMota + '-probintzia' ?>">Probintzia <span class="required">*</span></label>
+      <input id="<?= dokumentuMota + '-probintzia' ?>" name="<?= dokumentuMota + '-probintzia' ?>" required>
     </div>
 
 
     <div class="field apartado fechas-group">
       <div class="fecha-item">
-        <label class="label-title" for="<?= docType + '-dataInicio' ?>">Data <span class="required">*</span></label>
-        <input class="secondary-text" type="date" id="<?= docType + '-dataInicio' ?>" name="<?= docType + '-dataInicio' ?>" required>
+        <label class="label-title" for="<?= dokumentuMota + '-dataInicio' ?>">Data <span class="required">*</span></label>
+        <input class="secondary-text" type="date" id="<?= dokumentuMota + '-dataInicio' ?>" name="<?= dokumentuMota + '-dataInicio' ?>" required>
       </div>
 
-      <div id="<?= 'container-' + docType + '-dataFin' ?>" class="fecha-item">
-        <label class="label-title" for="<?= docType + '-dataFin' ?>">Amaiera-data</label>
-        <input class="secondary-text" type="date" id="<?= docType + '-dataFin' ?>" name="<?= docType + '-dataFin' ?>">
+      <div id="<?= 'container-' + dokumentuMota + '-dataFin' ?>" class="fecha-item">
+        <label class="label-title" for="<?= dokumentuMota + '-dataFin' ?>">Amaiera-data</label>
+        <input class="secondary-text" type="date" id="<?= dokumentuMota + '-dataFin' ?>" name="<?= dokumentuMota + '-dataFin' ?>">
       </div>
     </div>
 
     <div class="field apartado checkbox-group">
       <div class="flex-row-title">
         <label>Iraupena <span class="required">*</span></label>
-        <button type="button" id="<?= docType + '-btnIncluirIraupena' ?>" class="pdf-toggle">Título</button>
+        <button type="button" id="<?= dokumentuMota + '-btnIncluirIraupena' ?>" class="pdf-toggle">Título</button>
       </div>
 
-      <div id="<?= docType ?>-listaIraupenas"></div>
+      <div id="<?= dokumentuMota ?>-listaIraupenas"></div>
     </div>
 
-    <?!= include('partials/ordutegia', { docType: docType }); ?>
+    <?!= txertatu('partials/ordutegia', { dokumentuMota: dokumentuMota }); ?>
 
     <div class="field apartado checkbox-group">
       <div class="flex-row-title">
         <label>Ekipoa <span class="required">*</span></label>
-        <button type="button" id="<?= docType + '-btnIncluirEkipoa' ?>" class="pdf-toggle">Título</button>
+        <button type="button" id="<?= dokumentuMota + '-btnIncluirEkipoa' ?>" class="pdf-toggle">Título</button>
       </div>
 
-      <div id="<?= docType ?>-listaEkipoak"></div>
+      <div id="<?= dokumentuMota ?>-listaEkipoak"></div>
     </div>
 
 
@@ -47,39 +47,39 @@
 
 
       <div class="flex-row-option">
-        <input type="checkbox" id="<?= docType + '-haizeak' ?>" name="<?= docType + '-haizeak' ?>" checked>
-        <label class="checkbox-option checkbox-option-inner" for="<?= docType + '-haizeak' ?>">Haizeak</label>
-        <button type="button" id="<?= docType + '-btnIncluirHaizeak' ?>" class="pdf-toggle">Título</button>
+        <input type="checkbox" id="<?= dokumentuMota + '-haizeak' ?>" name="<?= dokumentuMota + '-haizeak' ?>" checked>
+        <label class="checkbox-option checkbox-option-inner" for="<?= dokumentuMota + '-haizeak' ?>">Haizeak</label>
+        <button type="button" id="<?= dokumentuMota + '-btnIncluirHaizeak' ?>" class="pdf-toggle">Título</button>
       </div>
 
-      <input type="checkbox" id="<?= docType + '-afaria' ?>" name="<?= docType + '-afaria' ?>">
-      <label class="checkbox-option checkbox-option-inner" for="<?= docType + '-afaria' ?>">Afaria</label>
+      <input type="checkbox" id="<?= dokumentuMota + '-afaria' ?>" name="<?= dokumentuMota + '-afaria' ?>">
+      <label class="checkbox-option checkbox-option-inner" for="<?= dokumentuMota + '-afaria' ?>">Afaria</label>
 
       <div class="checkbox-with-input">
-        <input type="checkbox" id="<?= docType + '-sonExtra' ?>" name="<?= docType + '-sonExtra' ?>">
-        <label class="checkbox-option checkbox-option-inner" for="<?= docType + '-sonExtra' ?>">Sonorización extra:</label>
-        <input class="secondary-text sonExtraInput" type="number" id="<?= docType + '-precioSon' ?>" name="<?= docType + '-precioSon' ?>" placeholder="Prezioa" min="0">
+        <input type="checkbox" id="<?= dokumentuMota + '-sonExtra' ?>" name="<?= dokumentuMota + '-sonExtra' ?>">
+        <label class="checkbox-option checkbox-option-inner" for="<?= dokumentuMota + '-sonExtra' ?>">Sonorización extra:</label>
+        <input class="secondary-text sonExtraInput" type="number" id="<?= dokumentuMota + '-precioSon' ?>" name="<?= dokumentuMota + '-precioSon' ?>" placeholder="Prezioa" min="0">
         <label class="money">€</label>
       </div>
 
-      <input type="checkbox" id="<?= docType + '-fueraNavarra' ?>" name="<?= docType + '-fueraNavarra' ?>">
-      <label class="checkbox-option checkbox-option-inner" for="<?= docType + '-fueraNavarra' ?>">Nafarroatik kanpo</label>
+      <input type="checkbox" id="<?= dokumentuMota + '-fueraNavarra' ?>" name="<?= dokumentuMota + '-fueraNavarra' ?>">
+      <label class="checkbox-option checkbox-option-inner" for="<?= dokumentuMota + '-fueraNavarra' ?>">Nafarroatik kanpo</label>
 
-      <!--<?!= include('partials_presupuesto_otros'); ?>-->
+      <!--<?!= txertatu('partials_presupuesto_otros'); ?>-->
     </div>
 
     <div class="field apartado checkbox-group">
-      <input type="checkbox" id="<?= docType + '-mantenerWord' ?>" name="<?= docType + '-mantenerWord' ?>">
-      <label class="checkbox-option" for="<?= docType + '-mantenerWord' ?>"> Mantener archivo editable (Word)</label>
+      <input type="checkbox" id="<?= dokumentuMota + '-mantenerWord' ?>" name="<?= dokumentuMota + '-mantenerWord' ?>">
+      <label class="checkbox-option" for="<?= dokumentuMota + '-mantenerWord' ?>"> Mantener archivo editable (Word)</label>
     </div>
 
     <? 
     /**
-     * Capitaliza la primera letra de una etiqueta de tipo de documento.
-     * @param {string} s Texto que se va a capitalizar.
-     * @returns {string} Texto con la primera letra en mayúscula.
+     * Dokumentu-motaren lehen letra larriz idazten du.
+     * @param {string} testua Letra larriz hasiko den testua.
+     * @returns {string} Lehen letra larriz duen testua.
      */
-    function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); } 
+    function izenburuzIdatzi(testua) { return testua.charAt(0).toUpperCase() + testua.slice(1); }
     ?>
-    <button id="<?= docType + '-btnSubmit' ?>" class="label-title generate-button" type="submit">Sortu <?= capitalize(docType) ?></button>
+    <button id="<?= dokumentuMota + '-btnSubmit' ?>" class="label-title generate-button" type="submit">Sortu <?= izenburuzIdatzi(dokumentuMota) ?></button>
 

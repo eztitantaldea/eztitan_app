@@ -1,179 +1,181 @@
 <script>
-const formFaktura = $('fakturaForm');
-const formFactura = $('formFaktura');
-const btnDesdeCero = $('btnDesdeCero');
-const btnDesdePresupuesto = $('btnDesdePresupuesto');
-const submenuFactura = $('submenuFactura');
-const dataFinFactura = $('container-faktura-dataFin');
-const modal = $('modalSeleccionPresupuesto');
-const spinner = $('spinnerSeleccionPresupuesto');
-const lista = $('listaPresupuestos');
-const btnCancelar = $('cancelarSeleccionPresupuesto');
-const facturak = [];
-let presupuestosCache = [];
+const fakturaInprimakia = $('fakturaForm');
+const fakturaAtala = $('formFaktura');
+const hutsetikHasiBotoia = $('btnDesdeCero');
+const aurrekontutikHasiBotoia = $('btnDesdePresupuesto');
+const fakturaAzpimenua = $('submenuFactura');
+const fakturaAmaieraDataEdukiontzia = $('container-faktura-dataFin');
+const aurrekontuaAukeratzekoLeihoa = $('modalSeleccionPresupuesto');
+const kargatzeBiratzailea = $('spinnerSeleccionPresupuesto');
+const aurrekontuZerrenda = $('listaPresupuestos');
+const ezeztatzekoBotoia = $('cancelarSeleccionPresupuesto');
+const fakturaErregistroak = [];
+let aurrekontuCachea = [];
 
-DocumentUI.submit({
-  form: formFaktura,
-  docType: 'faktura',
-  records: facturak,
-  submitButton: $('faktura-btnSubmit'),
-  successMessage: 'Faktura sortuta!',
-  onSuccess: limpiarFormulario
+DokumentuUI.bidali({
+  inprimakia: fakturaInprimakia,
+  dokumentuMota: 'faktura',
+  erregistroak: fakturaErregistroak,
+  bidaltzekoBotoia: $('faktura-btnSubmit'),
+  arrakastaMezua: 'Faktura sortuta!',
+  arrakastaEkintza: fakturaInprimakiaGarbitu
 });
 
-btnDesdeCero.addEventListener('click', iniciarFormularioFactura);
-btnDesdePresupuesto.addEventListener('click', () => {
-  iniciarFormularioFactura();
-  mostrarSelectorPresupuesto();
+hutsetikHasiBotoia.addEventListener('click', fakturaInprimakiaPrestatu);
+aurrekontutikHasiBotoia.addEventListener('click', () => {
+  fakturaInprimakiaPrestatu();
+  aurrekontuAukeraketaErakutsi();
 });
 
-btnCancelar.onclick = () => modal.classList.add('hidden');
+ezeztatzekoBotoia.onclick = () => aurrekontuaAukeratzekoLeihoa.classList.add('hidden');
 
 /**
- * Prepara el formulario de factura y limpia los datos anteriores.
+ * Faktura-inprimakia prestatu eta aurreko datuak garbitzen ditu.
  * @returns {void}
  */
-function iniciarFormularioFactura() {
+function fakturaInprimakiaPrestatu() {
   ['faktura-btnIncluirHaizeak', 'faktura-btnIncluirIraupena', 'faktura-btnIncluirEkipoa']
-    .forEach(id => $(id).classList.add('hidden'));
-  submenuFactura.classList.add('hidden');
-  dataFinFactura.classList.add('hidden');
-  dataFinFactura.disabled = true;
-  formFactura.classList.remove('hidden');
-  limpiarFormulario();
+    .forEach(elementuId => $(elementuId).classList.add('hidden'));
+  fakturaAzpimenua.classList.add('hidden');
+  fakturaAmaieraDataEdukiontzia.classList.add('hidden');
+  fakturaAmaieraDataEdukiontzia.disabled = true;
+  fakturaAtala.classList.remove('hidden');
+  fakturaInprimakiaGarbitu();
 }
 
 /**
- * Abre el selector y carga los presupuestos disponibles si no están en caché.
+ * Aurrekontu-hautatzailea ireki eta eskuragarri dauden aurrekontuak kargatzen ditu.
  * @returns {void}
  */
-function mostrarSelectorPresupuesto() {
-  modal.classList.remove('hidden');
-  spinner.classList.remove('hidden');
-  lista.classList.add('hidden');
-  lista.replaceChildren();
+function aurrekontuAukeraketaErakutsi() {
+  aurrekontuaAukeratzekoLeihoa.classList.remove('hidden');
+  kargatzeBiratzailea.classList.remove('hidden');
+  aurrekontuZerrenda.classList.add('hidden');
+  aurrekontuZerrenda.replaceChildren();
 
-  if (presupuestosCache.length) {
-    renderListaPresupuestos(presupuestosCache);
+  if (aurrekontuCachea.length) {
+    aurrekontuZerrendaMarraztu(aurrekontuCachea);
     return;
   }
 
   google.script.run
-    .withSuccessHandler(presupuestos => {
-      presupuestosCache = presupuestos || [];
-      renderListaPresupuestos(presupuestosCache);
+    .withSuccessHandler(aurrekontuak => {
+      aurrekontuCachea = aurrekontuak || [];
+      aurrekontuZerrendaMarraztu(aurrekontuCachea);
     })
-    .withFailureHandler(error => {
-      spinner.classList.add('hidden');
-      lista.classList.remove('hidden');
-      const message = document.createElement('div');
-      message.style.color = 'red';
-      message.textContent = `Error al cargar presupuestos: ${error.message || error}`;
-      lista.appendChild(message);
+    .withFailureHandler(errorea => {
+      kargatzeBiratzailea.classList.add('hidden');
+      aurrekontuZerrenda.classList.remove('hidden');
+      const erroreMezua = document.createElement('div');
+      erroreMezua.style.color = 'red';
+      erroreMezua.textContent = `Error al cargar presupuestos: ${errorea.message || errorea}`;
+      aurrekontuZerrenda.appendChild(erroreMezua);
     })
     .obtenerPresupuestos();
 }
 
 /**
- * Dibuja las opciones de presupuesto y su estado vacío.
- * @param {Array<{id: string, name: string}>} presupuestos Presupuestos disponibles.
+ * Aurrekontuak marraztu eta zerrenda hutsik dagoenean horren berri ematen du.
+ * @param {Array<{id: string, name: string}>} aurrekontuak Eskuragarri dauden aurrekontuak.
  * @returns {void}
  */
-function renderListaPresupuestos(presupuestos) {
-  spinner.classList.add('hidden');
-  lista.classList.remove('hidden');
-  lista.replaceChildren();
+function aurrekontuZerrendaMarraztu(aurrekontuak) {
+  kargatzeBiratzailea.classList.add('hidden');
+  aurrekontuZerrenda.classList.remove('hidden');
+  aurrekontuZerrenda.replaceChildren();
 
-  if (!presupuestos.length) {
-    const message = document.createElement('div');
-    message.style.fontSize = '18px';
-    message.style.color = '#555';
-    message.textContent = 'No se encontraron presupuestos.';
-    lista.appendChild(message);
+  if (!aurrekontuak.length) {
+    const egoeraMezua = document.createElement('div');
+    egoeraMezua.style.fontSize = '18px';
+    egoeraMezua.style.color = '#555';
+    egoeraMezua.textContent = 'No se encontraron presupuestos.';
+    aurrekontuZerrenda.appendChild(egoeraMezua);
     return;
   }
 
-  presupuestos.forEach(presupuesto => {
-    const button = document.createElement('button');
-    button.textContent = presupuesto.name;
-    button.className = 'menu-button opcion-presupuesto-selector';
-    button.addEventListener('click', () => {
-      modal.classList.add('hidden');
-      rellenarFormularioConPresupuesto(presupuesto.id);
+  aurrekontuak.forEach(aurrekontua => {
+    const hautatzekoBotoia = document.createElement('button');
+    hautatzekoBotoia.textContent = aurrekontua.name;
+    hautatzekoBotoia.className = 'menu-button opcion-presupuesto-selector';
+    hautatzekoBotoia.addEventListener('click', () => {
+      aurrekontuaAukeratzekoLeihoa.classList.add('hidden');
+      aurrekontuDatuakKargatu(aurrekontua.id);
     });
-    lista.appendChild(button);
+    aurrekontuZerrenda.appendChild(hautatzekoBotoia);
   });
 }
 
 /**
- * Recupera los datos de un presupuesto y los carga en el formulario de factura.
- * @param {string} presupuestoId Identificador del PDF de presupuesto en Drive.
+ * Aurrekontuaren datuak eskuratu eta faktura-inprimakira kargatzen ditu.
+ * @param {string} aurrekontuId Driveko aurrekontuaren PDFaren identifikatzailea.
  * @returns {void}
  */
-function rellenarFormularioConPresupuesto(presupuestoId) {
+function aurrekontuDatuakKargatu(aurrekontuId) {
   google.script.run
-    .withSuccessHandler(datos => {
-      rellenarFormulario(datos);
-      submenuFactura.classList.add('hidden');
-      formFactura.classList.remove('hidden');
+    .withSuccessHandler(aurrekontuDatuak => {
+      aurrekontuarekinBete(aurrekontuDatuak);
+      fakturaAzpimenua.classList.add('hidden');
+      fakturaAtala.classList.remove('hidden');
     })
-    .withFailureHandler(error => {
-      Toast.show(error.message || 'Error al cargar el presupuesto', 'error');
+    .withFailureHandler(errorea => {
+      Jakinarazpena.erakutsi(errorea.message || 'Aurrekontua kargatzean errorea', 'error');
     })
-    .obtenerDatosPresupuesto(presupuestoId);
+    .obtenerDatosPresupuesto(aurrekontuId);
 }
 
 /**
- * Restablece los campos de cliente, evento, equipo y extras de la factura.
+ * Fakturaren bezero, ekitaldi, ekipo eta gehigarri eremuak berrezartzen ditu.
  * @returns {void}
  */
-function limpiarFormulario() {
+function fakturaInprimakiaGarbitu() {
   ['bezeroa', 'ifk', 'helbidea', 'herria', 'probintzia', 'dataInicio', 'precioSon']
-    .forEach(field => $(`faktura-${field}`).value = '');
+    .forEach(eremuIzena => $(`faktura-${eremuIzena}`).value = '');
 
   document.querySelectorAll(
     'input[name="faktura-iraupena"], input[name="faktura-ekipoa"]'
-  ).forEach(input => input.checked = false);
+  ).forEach(sarrera => sarrera.checked = false);
 
   ['haizeak', 'afaria', 'sonExtra', 'fueraNavarra']
-    .forEach(field => $(`faktura-${field}`).checked = false);
+    .forEach(eremuIzena => $(`faktura-${eremuIzena}`).checked = false);
 }
 
 /**
- * Completa el formulario con los datos importados desde un presupuesto.
- * @param {Object} datos Datos guardados en la descripción del archivo.
+ * Aurrekontuaren artxibatutako datuak faktura-inprimakira kargatzen ditu.
+ * @param {Object} aurrekontuDatuak Fitxategiaren deskribapenean gordetako datuak.
  * @returns {void}
  */
-function rellenarFormulario(datos) {
-  $('faktura-herria').value = datos.herria || '';
-  $('faktura-probintzia').value = datos.probintzia || '';
+function aurrekontuarekinBete(aurrekontuDatuak) {
+  $('faktura-herria').value = aurrekontuDatuak.herria || '';
+  $('faktura-probintzia').value = aurrekontuDatuak.probintzia || '';
 
-  const duracion = document.querySelector(
-    `input[name="faktura-iraupena"][value="${datos.iraupena}"]`
+  const iraupenaAukera = document.querySelector(
+    `input[name="faktura-iraupena"][value="${aurrekontuDatuak.iraupena}"]`
   );
-  const equipo = document.querySelector(
-    `input[name="faktura-ekipoa"][value="${datos.ekipoa}"]`
+  const ekipoAukera = document.querySelector(
+    `input[name="faktura-ekipoa"][value="${aurrekontuDatuak.ekipoa}"]`
   );
-  if (duracion) duracion.checked = true;
-  if (equipo) equipo.checked = true;
+  if (iraupenaAukera) iraupenaAukera.checked = true;
+  if (ekipoAukera) ekipoAukera.checked = true;
 
-  ['haizeak', 'afaria', 'sonExtra', 'fueraNavarra'].forEach(field => {
-    $(`faktura-${field}`).checked = Boolean(datos[field]);
+  ['haizeak', 'afaria', 'sonExtra', 'fueraNavarra'].forEach(eremuIzena => {
+    $(`faktura-${eremuIzena}`).checked = Boolean(aurrekontuDatuak[eremuIzena]);
   });
-  if (datos.precioSon) $('faktura-precioSon').value = datos.precioSon;
-  if (!datos.dataFin) {
-    $('faktura-dataInicio').value = convertirFechaISO(datos.dataInicio);
+  if (aurrekontuDatuak.precioSon) {
+    $('faktura-precioSon').value = aurrekontuDatuak.precioSon;
+  }
+  if (!aurrekontuDatuak.dataFin) {
+    $('faktura-dataInicio').value = dataISOraBihurtu(aurrekontuDatuak.dataInicio);
   }
 }
 
 /**
- * Convierte una fecha DD/MM/AAAA al formato requerido por input[type=date].
- * @param {string} fecha Fecha en formato DD/MM/AAAA.
- * @returns {string} Fecha AAAA-MM-DD o cadena vacía si no hay fecha.
+ * EE/Hh/AAAA data input[type=date] eremuak behar duen AAAA-HH-EE formatura bihurtzen du.
+ * @param {string} data Data EE/Hh/AAAA formatuan.
+ * @returns {string} Data AAAA-HH-EE formatuan edo kate hutsa.
  */
-function convertirFechaISO(fecha) {
-  if (!fecha) return '';
-  const [dia, mes, anio] = fecha.split('/');
-  return `${anio}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}`;
+function dataISOraBihurtu(data) {
+  if (!data) return '';
+  const [eguna, hila, urtea] = data.split('/');
+  return `${urtea}-${hila.padStart(2, '0')}-${eguna.padStart(2, '0')}`;
 }
 </script>

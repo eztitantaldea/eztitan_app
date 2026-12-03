@@ -1,68 +1,68 @@
 <script>
-  const state = {
-    incluirIraupena: false,
-    incluirEkipoa: false,
-    incluirHaizeak: false,
+  const egoera = {
+    iraupenaIzenburuan: false,
+    ekipoaIzenburuan: false,
+    haizeakIzenburuan: false
   };
 
-  const sections = {
-    menu: $('mainMenu'),
-    presupuesto: $('formPresupuesto'),
-    factura: $('formFaktura'),
-    submenuFactura: $('submenuFactura'),
-    contrato: $('formContrato'),
+  const atalak = {
+    menua: $('mainMenu'),
+    aurrekontua: $('formPresupuesto'),
+    faktura: $('formFaktura'),
+    fakturaAzpimenua: $('submenuFactura'),
+    kontratua: $('formContrato')
   };
 
-  const btnMenu = $('btnMenu');
+  const menuBotoia = $('btnMenu');
 
-  renderizarDuraciones(ENTORNO_GLOBAL.duraciones, 'aurrekontua');
-  renderizarDuraciones(ENTORNO_GLOBAL.duraciones, 'faktura');
-  renderizarDuraciones(ENTORNO_GLOBAL.duraciones, 'kontratua');
+  iraupenAukerakMarraztu(INGURUNE_GLOBALA.iraupenak, 'aurrekontua');
+  iraupenAukerakMarraztu(INGURUNE_GLOBALA.iraupenak, 'faktura');
+  iraupenAukerakMarraztu(INGURUNE_GLOBALA.iraupenak, 'kontratua');
 
-  renderizarEkipoak(ENTORNO_GLOBAL.equipos, 'aurrekontua');
-  renderizarEkipoak(ENTORNO_GLOBAL.equipos, 'faktura');
-  renderizarEkipoak(ENTORNO_GLOBAL.equipos, 'kontratua');
-
-  /**
-   * Muestra una sección principal y oculta las demás.
-   * @param {'menu'|'presupuesto'|'factura'|'contrato'} name Sección que se abrirá.
-   * @returns {void}
-   */
-  function showSection(name) {
-    Object.values(sections).forEach(s => s.classList.add('hidden'));
-    sections[name === 'factura' ? 'submenuFactura' : name].classList.remove('hidden');
-    btnMenu.classList.toggle('hidden', name === 'menu');
-  }
-
-  $('btnPresupuesto').onclick = () => showSection('presupuesto');
-  $('btnFactura').onclick = () => showSection('factura');
-  $('btnContrato').onclick = () => showSection('contrato');
-
-  btnMenu.onclick = () => showSection('menu');
+  ekipoAukerakMarraztu(INGURUNE_GLOBALA.ekipoak, 'aurrekontua');
+  ekipoAukerakMarraztu(INGURUNE_GLOBALA.ekipoak, 'faktura');
+  ekipoAukerakMarraztu(INGURUNE_GLOBALA.ekipoak, 'kontratua');
 
   /**
-   * Rellena el selector de duraciones de una sección.
-   * @param {Array<string|number>} duraciones Opciones de duración.
-   * @param {string} seccion Prefijo de la sección y de sus elementos HTML.
+   * Atal nagusi bat erakutsi eta gainerakoak ezkutatzen ditu.
+   * @param {'menua'|'aurrekontua'|'faktura'|'kontratua'} atalGakoa Erakutsi beharreko atala.
    * @returns {void}
    */
-  function renderizarDuraciones(duraciones, seccion) {
-    const contenedor = $(`${seccion}-listaIraupenas`);
-    if (!contenedor) return;
-    renderRadioOptions(contenedor, duraciones, `${seccion}-iraupena`, ' ordu');
+  function atalaErakutsi(atalGakoa) {
+    Object.values(atalak).forEach(atal => atal.classList.add('hidden'));
+    const ikusgaiDenAtala = atalGakoa === 'faktura'
+      ? 'fakturaAzpimenua'
+      : atalGakoa;
+    atalak[ikusgaiDenAtala].classList.remove('hidden');
+    menuBotoia.classList.toggle('hidden', atalGakoa === 'menua');
   }
 
+  $('btnPresupuesto').onclick = () => atalaErakutsi('aurrekontua');
+  $('btnFactura').onclick = () => atalaErakutsi('faktura');
+  $('btnContrato').onclick = () => atalaErakutsi('kontratua');
+  menuBotoia.onclick = () => atalaErakutsi('menua');
 
   /**
-   * Rellena el selector de equipos de una sección.
-   * @param {Array<string>} equipos Opciones de equipo.
-   * @param {string} seccion Prefijo de la sección y de sus elementos HTML.
+   * Atal jakin bateko iraupen-aukerak betetzen ditu.
+   * @param {Array<string|number>} iraupenak Eskuragarri dauden iraupenak.
+   * @param {string} atalarenAurrizkia HTML elementuen aurrizkia.
    * @returns {void}
    */
-  function renderizarEkipoak(equipos, seccion) {
-    const contenedor = $(`${seccion}-listaEkipoak`);
-    if (!contenedor) return;
-    renderRadioOptions(contenedor, equipos, `${seccion}-ekipoa`);
+  function iraupenAukerakMarraztu(iraupenak, atalarenAurrizkia) {
+    const edukiontzia = $(`${atalarenAurrizkia}-listaIraupenas`);
+    if (!edukiontzia) return;
+    irratiAukerakMarraztu(edukiontzia, iraupenak, `${atalarenAurrizkia}-iraupena`, ' ordu');
   }
 
+  /**
+   * Atal jakin bateko ekipo-aukerak betetzen ditu.
+   * @param {Array<string>} ekipoak Eskuragarri dauden ekipoak.
+   * @param {string} atalarenAurrizkia HTML elementuen aurrizkia.
+   * @returns {void}
+   */
+  function ekipoAukerakMarraztu(ekipoak, atalarenAurrizkia) {
+    const edukiontzia = $(`${atalarenAurrizkia}-listaEkipoak`);
+    if (!edukiontzia) return;
+    irratiAukerakMarraztu(edukiontzia, ekipoak, `${atalarenAurrizkia}-ekipoa`);
+  }
 </script>

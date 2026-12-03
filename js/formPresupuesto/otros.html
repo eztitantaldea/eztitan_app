@@ -1,43 +1,43 @@
 <script>
-let otroCount = 0; // contador de campos dinámicos
-const otrosContainer = $('otrosContainer'); 
+let gehigarriZenbakia = 0;
+const gehigarriEdukiontzia = $('otrosContainer');
+
 /**
- * Añade al formulario una fila editable de concepto, precio y tipo de extra.
+ * Kontzeptu, prezio eta gehigarri-mota editatzeko lerro bat eransten du.
  * @returns {void}
  */
-function addOtro() {
-  otroCount++;
+function besteGehigarriBatGehitu() {
+  gehigarriZenbakia++;
 
-  const div = document.createElement('div');
-  div.className = 'otros-item';
-  div.id = `otro-${otroCount}`;
+  const gehigarriLerroa = document.createElement('div');
+  gehigarriLerroa.className = 'otros-item';
+  gehigarriLerroa.id = `otro-${gehigarriZenbakia}`;
 
-  div.innerHTML = `
+  gehigarriLerroa.innerHTML = `
     <input class="secondary-text" type="text" name="otroConcepto[]" placeholder="Kontzeptua" required>
     <input class="secondary-text" type="number" name="otroPrecio[]" placeholder="Prezioa" min="0" required>
     <select class="secondary-text" name="otroTipo[]">
-      <option value="nuevoCampo">Nuevo campo del presupuesto</option>
-      <option value="precioBase">Añadir al precio base</option>
+      <option value="nuevoCampo">Aurrekontuko eremu berria</option>
+      <option value="precioBase">Oinarrizko prezioari gehitu</option>
     </select>
-    <button class="secondary-text delete-button" type="button">Eliminar</button>
+    <button class="secondary-text delete-button" type="button">Ezabatu</button>
   `;
 
-  // Agregar listener al botón de eliminar
-  const btnDelete = div.querySelector('.delete-button');
-  btnDelete.addEventListener('click', () => {
-    removeOtro(div.id);
+  const ezabatzekoBotoia = gehigarriLerroa.querySelector('.delete-button');
+  ezabatzekoBotoia.addEventListener('click', () => {
+    besteGehigarriBatKendu(gehigarriLerroa.id);
   });
 
-  otrosContainer.appendChild(div);
+  gehigarriEdukiontzia.appendChild(gehigarriLerroa);
 }
 
 /**
- * Elimina del formulario una fila de extra por su identificador.
- * @param {string} id Identificador HTML de la fila.
+ * Inprimakitik gehigarri-lerro bat kentzen du haren HTML identifikatzailearen bidez.
+ * @param {string} elementuId Kendu beharreko lerroaren identifikatzailea.
  * @returns {void}
  */
-function removeOtro(id) {
-  const div = $(id);
-  if (div) div.remove();
+function besteGehigarriBatKendu(elementuId) {
+  const gehigarriLerroa = $(elementuId);
+  if (gehigarriLerroa) gehigarriLerroa.remove();
 }
 </script>

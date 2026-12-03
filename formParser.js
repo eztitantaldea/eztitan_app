@@ -1,54 +1,53 @@
 /**
- * Lectura y normalización de los datos del formulario.
- * Convierte las respuestas crudas de Google Forms en un objeto
- * estructurado y listo para usar en el resto del sistema.
+ * Inprimakiko erantzunak dokumentuak sortzeko datu-egiturara normalizatzen ditu.
  */
-
-const FormParser = {
+const InprimakiIrakurlea = {
   /**
-   * Normaliza los campos del formulario y añade equipo, temporada y extras.
-   * @param {Object} v Valores originales enviados por el formulario.
-   * @param {Pricing} pricing Tarifas usadas para obtener el precio del equipo.
-   * @returns {Object} Datos normalizados para cálculos y generación del documento.
+   * Inprimakiko datuak normalizatu eta ekipoaren denboraldiko prezioa eransten du.
+   * @param {Object} inprimakiDatuak Inprimakiak bidalitako jatorrizko eremuak.
+   * @param {PrezioKalkulagailua} prezioKalkulagailua Ekipoen tarifak.
+   * @returns {Object} Dokumentua kalkulatzeko eta sortzeko datuak.
    */
-  parseFromObject(v, pricing) {
-
-    const dateInfo = Dates.parse(v.dataInicio, v.dataFin);
-    const temporada = Dates.obtenerTipoTemporada(v.dataInicio);
-    const ekipoInfo = {
-      type: v.ekipoa,
-      price: pricing.prices.equipos[v.ekipoa][temporada]
+  inprimakikoDatuakNormalizatu(inprimakiDatuak, prezioKalkulagailua) {
+    const dataDatuak = Datak.datakBanatu(
+      inprimakiDatuak.dataInicio,
+      inprimakiDatuak.dataFin
+    );
+    const denboraldia = Datak.denboraldiaLortu(inprimakiDatuak.dataInicio);
+    const ekipoDatuak = {
+      mota: inprimakiDatuak.ekipoa,
+      prezioa: prezioKalkulagailua.tarifak.ekipoak[inprimakiDatuak.ekipoa][denboraldia]
     };
-    const iraupena = String(v.iraupena);
+    const iraupena = String(inprimakiDatuak.iraupena);
+    const gehigarriak = [];
 
-    const data_gehigarriak = [];
-    if (v.haizeak) {
-      data_gehigarriak.push({
-        text: CONFIG.TEXTS.GEHIGARRIAK.HAIZEAK,
-        price: CONFIG.GEHIGARRIAK.HAIZEAK
+    if (inprimakiDatuak.haizeak) {
+      gehigarriak.push({
+        testua: KONFIGURAZIOA.TESTUAK.GEHIGARRIAK.HAIZEAK,
+        prezioa: KONFIGURAZIOA.GEHIGARRIAK.HAIZEAK
       });
     }
 
-    if (v.afaria) {
-      data_gehigarriak.push({
-        text: CONFIG.TEXTS.GEHIGARRIAK.AFARIA,
-        price: CONFIG.GEHIGARRIAK.AFARIA
+    if (inprimakiDatuak.afaria) {
+      gehigarriak.push({
+        testua: KONFIGURAZIOA.TESTUAK.GEHIGARRIAK.AFARIA,
+        prezioa: KONFIGURAZIOA.GEHIGARRIAK.AFARIA
       });
     }
 
     return {
-      herria: Utils.capitalize(v.herria),
-      probintzia: Utils.capitalize(v.probintzia),
+      herria: Tresnak.hitzakIzenLarrizIdatzi(inprimakiDatuak.herria),
+      probintzia: Tresnak.hitzakIzenLarrizIdatzi(inprimakiDatuak.probintzia),
       iraupena,
       prezioGehigarria: 0,
-      data_gehigarriak,
-      incluirIraupena: v.incluirIraupena,
-      incluirEkipoa: v.incluirEkipoa,
-      incluirHaizeak: v.incluirHaizeak,
-      dokumentuIzena: `${dateInfo.hila}_${dateInfo.egunaTitle} ${Utils.capitalize(v.herria)}`,
-      ekipo: ekipoInfo,
-      date: dateInfo,
-      word: v.word === true
+      gehigarriak,
+      iraupenaIzenburuan: inprimakiDatuak.incluirIraupena,
+      ekipoaIzenburuan: inprimakiDatuak.incluirEkipoa,
+      haizeakIzenburuan: inprimakiDatuak.incluirHaizeak,
+      dokumentuIzena: `${dataDatuak.hila}_${dataDatuak.egunaIzenburua} ${Tresnak.hitzakIzenLarrizIdatzi(inprimakiDatuak.herria)}`,
+      ekipoa: ekipoDatuak,
+      data: dataDatuak,
+      wordDokumentuaGorde: inprimakiDatuak.word === true
     };
   }
 };

@@ -1,54 +1,54 @@
 <script>
-const formAurrekontu = $('aurrekontuaForm');
-const btnSubmit = $('aurrekontua-btnSubmit');
-const presupuestos = [];
+const aurrekontuInprimakia = $('aurrekontuaForm');
+const aurrekontuaBidaltzekoBotoia = $('aurrekontua-btnSubmit');
+const aurrekontuErregistroak = [];
 
-DocumentUI.submit({
-  form: formAurrekontu,
-  docType: 'aurrekontua',
-  records: presupuestos,
-  submitButton: btnSubmit,
-  successMessage: 'Aurrekontua sortuta!'
+DokumentuUI.bidali({
+  inprimakia: aurrekontuInprimakia,
+  dokumentuMota: 'aurrekontua',
+  erregistroak: aurrekontuErregistroak,
+  bidaltzekoBotoia: aurrekontuaBidaltzekoBotoia,
+  arrakastaMezua: 'Aurrekontua sortuta!'
 });
 
-const chkHaizeak = $('aurrekontua-haizeak');
-const btnHaizeak = $('aurrekontua-btnIncluirHaizeak');
-const chkSon = $('aurrekontua-sonExtra');
-const precioSon = $('aurrekontua-precioSon');
+const haizeakAukera = $('aurrekontua-haizeak');
+const haizeakIzenburuaBotoia = $('aurrekontua-btnIncluirHaizeak');
+const sonorizazioGehigarriaAukera = $('aurrekontua-sonExtra');
+const sonorizazioGehigarriarenPrezioa = $('aurrekontua-precioSon');
 
-precioSon.disabled = true;
-btnHaizeak.disabled = true;
-btnHaizeak.classList.remove('active');
+sonorizazioGehigarriarenPrezioa.disabled = true;
+haizeakIzenburuaBotoia.disabled = true;
+haizeakIzenburuaBotoia.classList.remove('active');
 
-chkSon.onchange = () => {
-  precioSon.disabled = !chkSon.checked;
-  precioSon.required = chkSon.checked;
-  if (!chkSon.checked) precioSon.value = '';
+sonorizazioGehigarriaAukera.onchange = () => {
+  sonorizazioGehigarriarenPrezioa.disabled = !sonorizazioGehigarriaAukera.checked;
+  sonorizazioGehigarriarenPrezioa.required = sonorizazioGehigarriaAukera.checked;
+  if (!sonorizazioGehigarriaAukera.checked) sonorizazioGehigarriarenPrezioa.value = '';
 };
 
-chkHaizeak.onchange = () => {
-  if (chkHaizeak.checked) {
-    btnHaizeak.disabled = false;
+haizeakAukera.onchange = () => {
+  if (haizeakAukera.checked) {
+    haizeakIzenburuaBotoia.disabled = false;
   } else {
-    btnHaizeak.disabled = true;
-    state.incluirHaizeak = false;
-    btnHaizeak.classList.remove('active');
+    haizeakIzenburuaBotoia.disabled = true;
+    egoera.haizeakIzenburuan = false;
+    haizeakIzenburuaBotoia.classList.remove('active');
   }
 };
 
-$('aurrekontua-btnIncluirIraupena').onclick = e => {
-  state.incluirIraupena = !state.incluirIraupena;
-  e.target.classList.toggle('active', state.incluirIraupena);
+$('aurrekontua-btnIncluirIraupena').onclick = gertaera => {
+  egoera.iraupenaIzenburuan = !egoera.iraupenaIzenburuan;
+  gertaera.target.classList.toggle('active', egoera.iraupenaIzenburuan);
 };
 
-$('aurrekontua-btnIncluirEkipoa').onclick = e => {
-  state.incluirEkipoa = !state.incluirEkipoa;
-  e.target.classList.toggle('active', state.incluirEkipoa);
+$('aurrekontua-btnIncluirEkipoa').onclick = gertaera => {
+  egoera.ekipoaIzenburuan = !egoera.ekipoaIzenburuan;
+  gertaera.target.classList.toggle('active', egoera.ekipoaIzenburuan);
 };
 
-btnHaizeak.onclick = () => {
-  if (btnHaizeak.disabled) return;
-  state.incluirHaizeak = !state.incluirHaizeak;
-  btnHaizeak.classList.toggle('active', state.incluirHaizeak);
+haizeakIzenburuaBotoia.onclick = () => {
+  if (haizeakIzenburuaBotoia.disabled) return;
+  egoera.haizeakIzenburuan = !egoera.haizeakIzenburuan;
+  haizeakIzenburuaBotoia.classList.toggle('active', egoera.haizeakIzenburuan);
 };
 </script>

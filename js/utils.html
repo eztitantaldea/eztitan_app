@@ -1,71 +1,67 @@
 <script>
-  /**
-   * Busca un elemento HTML por su atributo id.
-   * @param {string} id Identificador HTML.
-   * @returns {HTMLElement|null} Elemento encontrado o null.
-   */
+  /** HTMLko id baten arabera elementua bilatzen du. */
   const $ = id => document.getElementById(id);
 
   /**
-   * Convierte una fecha de un input HTML (AAAA-MM-DD) a DD/MM/AAAA.
-   * @param {string} value Fecha ISO o cadena vacía.
-   * @returns {string} Fecha formateada o cadena vacía.
+   * HTML data-eremuko AAAA-HH-EE data EE/Hh/AAAA formatura bihurtzen du.
+   * @param {string} sarreraData ISO data edo kate hutsa.
+   * @returns {string} Formateatutako data edo kate hutsa.
    */
-  function formatDate(value) {
-    if (!value) return "";
-    const [y, m, d] = value.split("-");
-    return `${d}/${m}/${y}`;
+  function dataFormateatu(sarreraData) {
+    if (!sarreraData) return '';
+    const [urtea, hila, eguna] = sarreraData.split('-');
+    return `${eguna}/${hila}/${urtea}`;
   }
 
   /**
-   * Obtiene el valor seleccionado de un grupo de radios.
-   * @param {string} name Atributo name del grupo.
-   * @returns {string} Valor seleccionado o cadena vacía.
+   * Izen jakineko irrati-botoi taldean hautatutako balioa lortzen du.
+   * @param {string} taldeIzena Taldeko inputen name atributua.
+   * @returns {string} Hautatutako balioa edo kate hutsa.
    */
-  function getRadioValue(name) {
-    const el = document.querySelector(`input[name="${name}"]:checked`);
-    return el ? el.value : "";
+  function irratiBotoiarenBalioaLortu(taldeIzena) {
+    const hautapena = document.querySelector(`input[name="${taldeIzena}"]:checked`);
+    return hautapena ? hautapena.value : '';
   }
 
   /**
-   * Convierte los campos exitosos de un formulario en un objeto clave-valor.
-   * @param {HTMLFormElement} form Formulario que se va a leer.
-   * @returns {Object} Valores incluidos por FormData.
+   * FormData bidez inprimakiko eremu arrakastatsuak gako-balio objektu bihurtzen ditu.
+   * @param {HTMLFormElement} inprimakia Irakurri beharreko inprimakia.
+   * @returns {Object} Inprimakiko balioak.
    */
-  function getFormData(form) {
-    return Object.fromEntries(new FormData(form));
+  function inprimakikoDatuakLortu(inprimakia) {
+    return Object.fromEntries(new FormData(inprimakia));
   }
 
   /**
-   * Renderiza un grupo de radios y sus etiquetas dentro del contenedor indicado.
-   * @param {HTMLElement} container Elemento donde se insertarán las opciones.
-   * @param {Array<string|number>} values Valores disponibles.
-   * @param {string} name Atributo name compartido por los radios.
-   * @param {string} [labelSuffix=''] Texto que se añade a cada etiqueta.
+   * Irrati-botoi aukerak sortu eta emandako edukiontzian txertatzen ditu.
+   * @param {HTMLElement} edukiontzia Aukerak sartzeko elementua.
+   * @param {Array<string|number>} balioak Eskuragarri dauden aukerak.
+   * @param {string} taldeIzena Botoien name atributu komuna.
+   * @param {string} [etiketarenAtzizkia=''] Aukera bakoitzaren etiketaren amaiera.
    * @returns {void}
    */
-  function renderRadioOptions(container, values, name, labelSuffix = '') {
-    container.replaceChildren();
+  function irratiAukerakMarraztu(edukiontzia, balioak, taldeIzena, etiketarenAtzizkia = '') {
+    edukiontzia.replaceChildren();
 
-    values.forEach((value, index) => {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'radio-option secondary-text';
+    balioak.forEach((balioa, indizea) => {
+      const inguratzailea = document.createElement('div');
+      inguratzailea.className = 'radio-option secondary-text';
 
-      const id = `${name}_${index}`;
-      const input = document.createElement('input');
-      input.type = 'radio';
-      input.id = id;
-      input.name = name;
-      input.value = value;
-      input.required = index === 0;
+      const elementuId = `${taldeIzena}_${indizea}`;
+      const sarrera = document.createElement('input');
+      sarrera.type = 'radio';
+      sarrera.id = elementuId;
+      sarrera.name = taldeIzena;
+      sarrera.value = balioa;
+      sarrera.required = indizea === 0;
 
-      const label = document.createElement('label');
-      label.className = 'radio-option-inner';
-      label.htmlFor = id;
-      label.textContent = `${value}${labelSuffix}`;
+      const etiketa = document.createElement('label');
+      etiketa.className = 'radio-option-inner';
+      etiketa.htmlFor = elementuId;
+      etiketa.textContent = `${balioa}${etiketarenAtzizkia}`;
 
-      wrapper.append(input, label);
-      container.appendChild(wrapper);
+      inguratzailea.append(sarrera, etiketa);
+      edukiontzia.appendChild(inguratzailea);
     });
   }
 </script>

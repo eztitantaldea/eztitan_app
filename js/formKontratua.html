@@ -1,21 +1,21 @@
 <script>
-const formKontratua = $('kontratuaForm');
-const inicioPaseInput = $('kontratua-inicioPase1');
-const finPase2Input = $('kontratua-finPase2');
-const kontratuak = [];
+const kontratuInprimakia = $('kontratuaForm');
+const lehenPasearenHasieraSarrera = $('kontratua-inicioPase1');
+const bigarrenPasearenAmaieraSarrera = $('kontratua-finPase2');
+const kontratuErregistroak = [];
 
 $('kontratua-ordutegia-field').classList.remove('hidden');
 
 ['kontratua-btnIncluirHaizeak', 'kontratua-btnIncluirIraupena', 'kontratua-btnIncluirEkipoa']
-  .forEach(id => $(id).classList.add('hidden'));
+  .forEach(elementuId => $(elementuId).classList.add('hidden'));
 
-const dataFinKontratua = $('container-kontratua-dataFin');
-dataFinKontratua.classList.add('hidden');
-dataFinKontratua.disabled = true;
+const kontratuAmaieraDataEdukiontzia = $('container-kontratua-dataFin');
+kontratuAmaieraDataEdukiontzia.classList.add('hidden');
+kontratuAmaieraDataEdukiontzia.disabled = true;
 $('kontratua-precioSon').disabled = true;
 
-$('kontratua-btnAddPase').addEventListener('click', event => {
-  event.currentTarget.disabled = true;
+$('kontratua-btnAddPase').addEventListener('click', gertaera => {
+  gertaera.currentTarget.disabled = true;
   $('kontratua-pase2').classList.remove('hidden');
 });
 
@@ -23,80 +23,80 @@ $('kontratua-btnRemovePase').addEventListener('click', () => {
   $('kontratua-btnAddPase').disabled = false;
   $('kontratua-pase2').classList.add('hidden');
   $('kontratua-inicioPase2').value = '';
-  finPase2Input.value = '';
+  bigarrenPasearenAmaieraSarrera.value = '';
 });
 
-DocumentUI.submit({
-  form: formKontratua,
-  docType: 'kontratua',
-  records: kontratuak,
-  submitButton: $('kontratua-btnSubmit'),
-  successMessage: 'Kontratua sortuta!',
-  validate: validarHorario,
-  prepareData: data => ({
-    ...data,
+DokumentuUI.bidali({
+  inprimakia: kontratuInprimakia,
+  dokumentuMota: 'kontratua',
+  erregistroak: kontratuErregistroak,
+  bidaltzekoBotoia: $('kontratua-btnSubmit'),
+  arrakastaMezua: 'Kontratua sortuta!',
+  balidatu: kontratuOrdutegiaBalidatu,
+  datuakPrestatu: datuak => ({
+    ...datuak,
     ordutegia: [
-      [data.inicioPase1, data.finPase1],
-      [data.inicioPase2, data.finPase2]
+      [datuak.inicioPase1, datuak.finPase1],
+      [datuak.inicioPase2, datuak.finPase2]
     ]
   })
 });
 
 /**
- * Valida el horario y los campos obligatorios del formulario de contrato.
- * @returns {boolean} true si el horario y el formulario son válidos.
+ * Kontratuaren ordutegia eta nahitaezko inprimaki-eremuak balioztatzen ditu.
+ * @returns {boolean} Ordutegia eta inprimakia baliozkoak diren.
  */
-function validarHorario() {
-  const rawData = getFormData(formKontratua);
-  const duration = getRadioValue('kontratua-iraupena');
-  const schedule = [
-    [rawData.inicioPase1, rawData.finPase1],
-    [rawData.inicioPase2, rawData.finPase2]
+function kontratuOrdutegiaBalidatu() {
+  const jatorrizkoDatuak = inprimakikoDatuakLortu(kontratuInprimakia);
+  const iraupena = irratiBotoiarenBalioaLortu('kontratua-iraupena');
+  const ordutegia = [
+    [jatorrizkoDatuak.inicioPase1, jatorrizkoDatuak.finPase1],
+    [jatorrizkoDatuak.inicioPase2, jatorrizkoDatuak.finPase2]
   ];
 
-  return checkOrdutegia(schedule, duration) && formKontratua.checkValidity();
+  return paseOrdutegiaBalidatu(ordutegia, iraupena) && kontratuInprimakia.checkValidity();
 }
 
 /**
- * Comprueba que los pases no se solapen y sumen las horas contratadas.
- * @param {Array<Array<string>>} ordutegia Pares de horas de inicio y fin.
- * @param {string|number} iraupena Duración contratada en horas.
- * @returns {boolean} true cuando el horario cumple las reglas del contrato.
+ * Paseak gainjartzen ez direla eta guztira kontratatutako orduak betetzen direla egiaztatzen du.
+ * @param {Array<Array<string>>} ordutegia Hasiera- eta amaiera-orduen bikoteak.
+ * @param {string|number} iraupena Kontratatutako iraupena, ordutan.
+ * @returns {boolean} Ordutegiak kontratuaren arauak betetzen dituen.
  */
-function checkOrdutegia(ordutegia, iraupena) {
-  let duracionTotal = 0;
-  const pases = [];
+function paseOrdutegiaBalidatu(ordutegia, iraupena) {
+  let iraupenMinutuakGuztira = 0;
+  const paseak = [];
 
-  for (const [inicio, fin] of ordutegia) {
-    if (!inicio || !fin) continue;
+  for (const [hasiera, amaiera] of ordutegia) {
+    if (!hasiera || !amaiera) continue;
 
-    const [horaInicio, minutoInicio] = inicio.split(':').map(Number);
-    const [horaFin, minutoFin] = fin.split(':').map(Number);
-    const inicioMinutos = horaInicio * 60 + minutoInicio;
-    const finMinutos = horaFin * 60 + minutoFin;
-    let duracion = finMinutos - inicioMinutos;
+    const [hasieraOrdua, hasieraMinutua] = hasiera.split(':').map(Number);
+    const [amaieraOrdua, amaieraMinutua] = amaiera.split(':').map(Number);
+    const hasieraMinutuak = hasieraOrdua * 60 + hasieraMinutua;
+    const amaieraMinutuak = amaieraOrdua * 60 + amaieraMinutua;
+    let pasearenIraupena = amaieraMinutuak - hasieraMinutuak;
 
-    if (duracion < 0) duracion += 24 * 60;
+    if (pasearenIraupena < 0) pasearenIraupena += 24 * 60;
 
-    duracionTotal += duracion;
-    pases.push({ inicio: inicioMinutos, fin: finMinutos });
+    iraupenMinutuakGuztira += pasearenIraupena;
+    paseak.push({ hasiera: hasieraMinutuak, amaiera: amaieraMinutuak });
   }
 
-  if (pases.length === 2 && pases[1].inicio < pases[0].fin) {
-    inicioPaseInput.setCustomValidity(
-      'El segundo pase no puede comenzar antes de que termine el primer pase.'
+  if (paseak.length === 2 && paseak[1].hasiera < paseak[0].amaiera) {
+    lehenPasearenHasieraSarrera.setCustomValidity(
+      'Bigarren pasea ezin da lehenengoa amaitu aurretik hasi.'
     );
     return false;
   }
 
-  if (Number(iraupena) * 60 !== duracionTotal) {
-    inicioPaseInput.setCustomValidity(
-      `La duración del concierto debe ser de ${iraupena} horas exactamente.`
+  if (Number(iraupena) * 60 !== iraupenMinutuakGuztira) {
+    lehenPasearenHasieraSarrera.setCustomValidity(
+      `Kontzertuaren iraupenak ${iraupena} ordukoa izan behar du zehazki.`
     );
     return false;
   }
 
-  inicioPaseInput.setCustomValidity('');
+  lehenPasearenHasieraSarrera.setCustomValidity('');
   return true;
 }
 </script>
