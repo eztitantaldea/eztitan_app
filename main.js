@@ -17,23 +17,22 @@ function inguruneaLortu_() {
  */
 function doGet(e) {
   Session.getActiveUser();
+  if (e.parameter.api === 'health') {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, service: 'apps-script' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  if (e.parameter.api === 'config') {
+    return ContentService
+      .createTextOutput(JSON.stringify(datuOrokorrakLortu_(e.parameter.environment)))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
   const ekintza = e.parameter.action;
 
   if (!ekintza) {
-    const inguruneKonfigurazioa = KONFIGURAZIOA.INGURUNEAK[inguruneaLortu_()];
-    const prezioKalkulagailua = new PrezioKalkulagailua(inguruneKonfigurazioa.PREZIO_ORRI_ID);
     const txantiloia = HtmlService.createTemplateFromFile('index');
-    txantiloia.datuOrokorrak = {
-      iraupenak: Object.keys(prezioKalkulagailua.tarifak.iraupenak),
-      ekipoak: Object.keys(prezioKalkulagailua.tarifak.ekipoak),
-      ekipoIzenak: KONFIGURAZIOA.TESTUAK.EKIPOA.IZENBURUA,
-      prezioDatuak: {
-        tarifak: prezioKalkulagailua.tarifak,
-        gehigarriak: KONFIGURAZIOA.GEHIGARRIAK,
-        gehigarrienTestuak: KONFIGURAZIOA.TESTUAK.GEHIGARRIAK,
-        bez: KONFIGURAZIOA.BEZ
-      }
-    };
+    txantiloia.datuOrokorrak = datuOrokorrakLortu_();
 
     return txantiloia
       .evaluate()
@@ -68,6 +67,76 @@ function doGet(e) {
     .setHeader('Access-Control-Allow-Origin', '*');
 }
 
+function datuOrokorrakLortu_(ingurunea) {
+  const inguruneGakoa = ingurunea === 'PROBA' ? 'PROBA' : inguruneaLortu_();
+  const inguruneKonfigurazioa = KONFIGURAZIOA.INGURUNEAK[inguruneGakoa];
+  const prezioKalkulagailua = new PrezioKalkulagailua(inguruneKonfigurazioa.PREZIO_ORRI_ID);
+
+  return {
+    iraupenak: Object.keys(prezioKalkulagailua.tarifak.iraupenak),
+    ekipoak: Object.keys(prezioKalkulagailua.tarifak.ekipoak),
+    ekipoIzenak: KONFIGURAZIOA.TESTUAK.EKIPOA.IZENBURUA,
+    prezioDatuak: {
+      tarifak: prezioKalkulagailua.tarifak,
+      gehigarriak: KONFIGURAZIOA.GEHIGARRIAK,
+      gehigarrienTestuak: KONFIGURAZIOA.TESTUAK.GEHIGARRIAK,
+      bez: KONFIGURAZIOA.BEZ
+    }
+  };
+}
+
+function doPost(e) {
+  if (!e || !e.postData || typeof e.postData.contents !== 'string') {
+    return apiJsonOutput_({ ok: false, error: 'Request body is required.' });
+  }
+
+  let request;
+  try {
+    request = JSON.parse(e.postData.contents);
+  } catch (error) {
+    return apiJsonOutput_({ ok: false, error: 'Request body must be valid JSON.' });
+  }
+
+  if (!request || typeof request !== 'object' || Array.isArray(request)) {
+    return apiJsonOutput_({ ok: false, error: 'Request body must be a JSON object.' });
+  }
+
+  if (request.action === 'health') {
+    return apiJsonOutput_({
+      ok: true,
+      service: 'apps-script',
+      method: 'POST',
+      environment: 'PROBA'
+    });
+  }
+
+  if (request.action !== 'submitBudgetTest') {
+    return apiJsonOutput_({ ok: false, error: 'Unknown API action.' });
+  }
+
+  if (!request.data || typeof request.data !== 'object' || Array.isArray(request.data)) {
+    return apiJsonOutput_({ ok: false, error: 'Budget data must be a JSON object.' });
+  }
+
+  try {
+    return apiJsonOutput_({
+      ok: true,
+      data: submitDokumentuaIngurunean_(request.data, 'aurrekontua', 'PROBA')
+    });
+  } catch (error) {
+    return apiJsonOutput_({
+      ok: false,
+      error: error && error.message ? error.message : 'Budget document creation failed.'
+    });
+  }
+}
+
+function apiJsonOutput_(data) {
+  return ContentService
+    .createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
 /**
  * Jatorrizko inprimaki-datuetatik PDF dokumentua sortu eta estekak itzultzen ditu.
  * @param {Object} jatorrizkoDatuak Inprimakiak bidalitako gako originalak.
@@ -75,8 +144,16 @@ function doGet(e) {
  * @returns {Object} Sortutako fitxategiaren identifikatzailea, izena eta estekak.
  */
 function submitDokumentua(jatorrizkoDatuak, dokumentuMota) {
+  return submitDokumentuaIngurunean_(
+    jatorrizkoDatuak,
+    dokumentuMota,
+    inguruneaLortu_()
+  );
+}
+
+function submitDokumentuaIngurunean_(jatorrizkoDatuak, dokumentuMota, ingurunea) {
   try {
-    const inguruneKonfigurazioa = KONFIGURAZIOA.INGURUNEAK[inguruneaLortu_()];
+    const inguruneKonfigurazioa = KONFIGURAZIOA.INGURUNEAK[ingurunea];
     const prezioKalkulagailua = new PrezioKalkulagailua(inguruneKonfigurazioa.PREZIO_ORRI_ID);
     const datuNormalizatuak = InprimakiIrakurlea.inprimakikoDatuakNormalizatu(
       jatorrizkoDatuak,

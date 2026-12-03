@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="eu">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#bdb5da">
+    <title>EZTitan</title>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./form-styles.css">
+  </head>
+  <body>
+    <button id="btnMenu" class="menu-button hidden" type="button">☰ Menua</button>
+    <main>
+      <nav id="mainMenu" class="main-menu" aria-label="Dokumentu mota aukeratu">
+        <h1 class="visually-hidden">EZTitan dokumentuak</h1>
+        <button id="btnPresupuesto" type="button">Aurrekontuak</button>
+        <button id="btnFactura" type="button">Fakturak</button>
+        <button id="btnContrato" type="button">Kontratuak</button>
+      </nav>
+
+      <section id="formPresupuesto" class="card hidden" aria-labelledby="presupuestoTitle">
+        <div class="field apartado">
+          <h2 id="presupuestoTitle">Aurrekontu-sortzailea</h2>
+          <span class="required secondary-text">* Nahitaezko eremua da</span>
+        </div>
+
+        <form id="aurrekontuaForm" class="baseForm">
+          <div class="field apartado">
+            <label class="label-title" for="aurrekontua-herria">Herria <span class="required">*</span></label>
+            <input id="aurrekontua-herria" name="aurrekontua-herria" required>
+          </div>
+
+          <div class="field apartado">
+            <label class="label-title" for="aurrekontua-probintzia">Probintzia <span class="required">*</span></label>
+            <input id="aurrekontua-probintzia" name="aurrekontua-probintzia" required>
+          </div>
+
+          <div class="field apartado fechas-group">
+            <div class="fecha-item">
+              <label class="label-title" for="aurrekontua-dataInicio">Hasiera-data <span class="required">*</span></label>
+              <input class="secondary-text" type="date" id="aurrekontua-dataInicio" name="aurrekontua-dataInicio" required>
+            </div>
+            <div id="container-aurrekontua-dataFin" class="fecha-item">
+              <label class="label-title" for="aurrekontua-dataFin">Amaiera-data</label>
+              <input class="secondary-text" type="date" id="aurrekontua-dataFin" name="aurrekontua-dataFin">
+            </div>
+          </div>
+
+          <div class="field apartado checkbox-group">
+            <div class="flex-row-title">
+              <label>Iraupena <span class="required">*</span></label>
+              <button type="button" id="aurrekontua-btnIncluirIraupena" class="pdf-toggle">Izenburua</button>
+            </div>
+            <div id="aurrekontua-listaIraupenas"></div>
+          </div>
+
+          <div class="field apartado checkbox-group hidden" id="aurrekontua-ordutegia-field">
+            <div class="flex-row-title" id="aurrekontua-ordutegia-title">
+              <label>Ordutegia <span class="required">*</span></label>
+            </div>
+            <div class="pases-field">
+              <div class="pase-horario" id="aurrekontua-pase1">
+                <button class="pase-button pase-add" id="aurrekontua-btnAddPase" type="button" aria-label="Bigarren pasea gehitu" title="Bigarren pasea gehitu"><b>+</b></button>
+                <div class="pase-container-field" style="padding: 30px">
+                  <div class="pase-titulo">1. Pasea</div>
+                  <div class="horario-row">
+                    <div class="time-field">
+                      <label for="aurrekontua-inicioPase1">Hasiera</label>
+                      <input type="time" id="aurrekontua-inicioPase1" name="inicioPase1">
+                    </div>
+                    <div class="time-field">
+                      <label for="finPase1">Amaiera</label>
+                      <input type="time" id="finPase1" name="finPase1">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="pase-horario hidden" id="aurrekontua-pase2">
+                <button class="pase-button pase-remove" id="aurrekontua-btnRemovePase" type="button" aria-label="Bigarren pasea kendu" title="Bigarren pasea kendu"><b>X</b></button>
+                <div class="pase-container-field" style="padding: 30px">
+                  <div class="pase-titulo">2. Pasea</div>
+                  <div class="horario-row">
+                    <div class="time-field">
+                      <label for="aurrekontua-inicioPase2">Hasiera</label>
+                      <input type="time" id="aurrekontua-inicioPase2" name="inicioPase2">
+                    </div>
+                    <div class="time-field">
+                      <label for="aurrekontua-finPase2">Amaiera</label>
+                      <input type="time" id="aurrekontua-finPase2" name="finPase2">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field apartado checkbox-group">
+            <div class="flex-row-title">
+              <label>Ekipoa <span class="required">*</span></label>
+              <button type="button" id="aurrekontua-btnIncluirEkipoa" class="pdf-toggle">Izenburua</button>
+            </div>
+            <div id="aurrekontua-listaEkipoak"></div>
+          </div>
+
+          <div class="field apartado checkbox-group">
+            <label class="label-title">Gehigarriak</label>
+            <div class="flex-row-option">
+              <input type="checkbox" id="aurrekontua-haizeak" name="aurrekontua-haizeak" checked>
+              <label class="checkbox-option checkbox-option-inner" for="aurrekontua-haizeak">Haizeak</label>
+              <button type="button" id="aurrekontua-btnIncluirHaizeak" class="pdf-toggle">Izenburua</button>
+            </div>
+            <input type="checkbox" id="aurrekontua-afaria" name="aurrekontua-afaria">
+            <label class="checkbox-option checkbox-option-inner" for="aurrekontua-afaria">Afaria</label>
+            <div class="checkbox-with-input">
+              <input type="checkbox" id="aurrekontua-sonExtra" name="aurrekontua-sonExtra">
+              <label class="checkbox-option checkbox-option-inner" for="aurrekontua-sonExtra">Sonorizazio gehigarria:</label>
+              <input class="secondary-text sonExtraInput" type="number" id="aurrekontua-precioSon" name="aurrekontua-precioSon" placeholder="Prezioa" min="0" step="0.01" disabled>
+              <label class="money" for="aurrekontua-precioSon">€</label>
+            </div>
+            <input type="checkbox" id="aurrekontua-fueraNavarra" name="aurrekontua-fueraNavarra">
+            <label class="checkbox-option checkbox-option-inner" for="aurrekontua-fueraNavarra">Nafarroatik kanpo</label>
+          </div>
+
+          <aside id="aurrekontua-prezio-aurrebista" class="price-preview" aria-live="polite">
+            <h3>Prezioaren aurrebista</h3>
+            <p class="price-preview-status" data-prezio-egoera>Hautatu data, iraupena eta ekipoa prezioa kalkulatzeko.</p>
+            <dl class="price-preview-breakdown" data-prezio-xehetasunak hidden>
+              <div><dt>Iraupena</dt><dd data-prezioa="iraupena"></dd></div>
+              <div><dt>Ekipoa</dt><dd data-prezioa="ekipoa"></dd></div>
+              <div data-son-extra-lerroa hidden><dt>Sonorizazio gehigarria</dt><dd data-prezioa="son-extra"></dd></div>
+              <div class="price-preview-extras" data-prezio-gehigarriak></div>
+              <div class="price-preview-subtotal"><dt>Azpitotala</dt><dd data-prezioa="azpitotala"></dd></div>
+              <div><dt>BEZa</dt><dd data-prezioa="bez"></dd></div>
+              <div class="price-preview-total"><dt>Guztira</dt><dd data-prezioa="guztira"></dd></div>
+            </dl>
+          </aside>
+
+          <div class="field apartado checkbox-group">
+            <input type="checkbox" id="aurrekontua-mantenerWord" name="aurrekontua-mantenerWord">
+            <label class="checkbox-option" for="aurrekontua-mantenerWord"> Word fitxategi editagarria gorde</label>
+          </div>
+
+          <p id="aurrekontua-api-status" role="status">La carga de tarifas y la generación del PDF se conectarán a Apps Script en el siguiente paso.</p>
+          <button id="aurrekontua-btnSubmit" class="label-title generate-button" type="submit" disabled>Sortu Aurrekontua</button>
+        </form>
+
+        <div id="aurrekontuaList" class="dokumentuakList field apartado hidden">
+          <h2>Sortutako aurrekontuak</h2>
+          <div id="aurrekontuaItems" class="dokumentuakItems"></div>
+        </div>
+      </section>
+
+      <section id="submenuFactura" class="app-shell hidden" aria-labelledby="facturaTitle">
+        <h1 id="facturaTitle">Fakturak</h1>
+        <div class="invoice-actions">
+          <button id="btnDesdeCero" type="button">Berria</button>
+          <button id="btnDesdePresupuesto" type="button">Aurrekontutik</button>
+        </div>
+      </section>
+
+      <section id="formFaktura" class="app-shell hidden" aria-labelledby="facturaFormTitle">
+        <h1 id="facturaFormTitle">Faktura-sortzailea</h1>
+        <p>Este formulario se migrará en el siguiente paso.</p>
+      </section>
+
+      <section id="formContrato" class="app-shell hidden" aria-labelledby="contratoTitle">
+        <h1 id="contratoTitle">Kontratuak</h1>
+        <p>Este formulario se migrará en el siguiente paso.</p>
+      </section>
+    </main>
+    <div id="pdfModal" class="pdf-modal hidden">
+      <div class="pdf-modal-content">
+        <div class="pdf-modal-header">
+          <button id="pdfClose" class="pdf-close" aria-label="Dokumentua ixteko">✕</button>
+        </div>
+        <iframe id="pdfIframe" src="" title="PDF dokumentua"></iframe>
+      </div>
+    </div>
+    <script src="./config.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
