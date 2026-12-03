@@ -14,18 +14,16 @@ DokumentuUI.bidali({
 const haizeakAukera = $('aurrekontua-haizeak');
 const haizeakIzenburuaBotoia = $('aurrekontua-btnIncluirHaizeak');
 
-haizeakIzenburuaBotoia.disabled = true;
-haizeakIzenburuaBotoia.classList.remove('active');
-
-haizeakAukera.onchange = () => {
-  if (haizeakAukera.checked) {
-    haizeakIzenburuaBotoia.disabled = false;
-  } else {
-    haizeakIzenburuaBotoia.disabled = true;
+function haizeakIzenburuaEguneratu() {
+  haizeakIzenburuaBotoia.disabled = !haizeakAukera.checked;
+  if (!haizeakAukera.checked) {
     egoera.haizeakIzenburuan = false;
     haizeakIzenburuaBotoia.classList.remove('active');
   }
-};
+}
+
+haizeakIzenburuaEguneratu();
+haizeakAukera.addEventListener('change', haizeakIzenburuaEguneratu);
 
 $('aurrekontua-btnIncluirIraupena').onclick = gertaera => {
   egoera.iraupenaIzenburuan = !egoera.iraupenaIzenburuan;
