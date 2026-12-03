@@ -500,68 +500,8 @@ body {
     background: #ff7b7b;
   }
 
-  .kontratua-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border: 1px solid #dadce0;
-    background-color: #ffffff;
-    font-size: 32px;
-    gap: 20px;
-    padding: 20px 30px;
-    border-radius: 12px;
-    transition: transform 0.15s, box-shadow 0.15s;
-  }
-
-  .kontratua-item:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  }
-
-  .kontratua-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border: 1px solid #dadce0;
-    background-color: #ffffff;
-    font-size: 32px;
-    gap: 20px;
-    padding: 20px 30px;
-    border-radius: 12px;
-    transition: transform 0.15s, box-shadow 0.15s;
-  }
-
-  .faktura-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border: 1px solid #dadce0;
-    background-color: #ffffff;
-    font-size: 32px;
-    gap: 20px;
-    padding: 20px 30px;
-    border-radius: 12px;
-    transition: transform 0.15s, box-shadow 0.15s;
-  }
-
-  .faktura-item:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  }
-
-  .faktura-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border: 1px solid #dadce0;
-    background-color: #ffffff;
-    font-size: 32px;
-    gap: 20px;
-    padding: 20px 30px;
-    border-radius: 12px;
-    transition: transform 0.15s, box-shadow 0.15s;
-  }
-
+  .kontratua-item,
+  .faktura-item,
   .presupuesto-item {
     display: flex;
     justify-content: space-between;
@@ -575,45 +515,15 @@ body {
     transition: transform 0.15s, box-shadow 0.15s;
   }
 
+  .kontratua-item:hover,
+  .faktura-item:hover,
   .presupuesto-item:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0,0,0,0.1);
   }
 
-  .presupuesto-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border: 1px solid #dadce0;
-    background-color: #ffffff;
-    font-size: 32px;
-    gap: 20px;
-    padding: 20px 30px;
-    border-radius: 12px;
-    transition: transform 0.15s, box-shadow 0.15s;
-  }
-
-  .presupuesto-item:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  }
-
-  .presupuesto-name {
-    font-size: 28px;
-    font-weight: 500;
-    color: #333;
-    word-break: break-word;
-    flex: 1;
-  }
-
-  .faktura-name {
-    font-size: 28px;
-    font-weight: 500;
-    color: #333;
-    word-break: break-word;
-    flex: 1;
-  }
-
+  .presupuesto-name,
+  .faktura-name,
   .kontratua-name {
     font-size: 28px;
     font-weight: 500;
@@ -622,47 +532,16 @@ body {
     flex: 1;
   }
 
-  .presupuesto-actions {
-    display: flex;
-    //flex-direction: row;   /* explícito */
-    gap: 12px;             
-    flex-shrink: 0;
-  }
-
-  .presupuesto-actions button {
-    padding: 10px 14px;
-    font-size: 22px;
-    border-radius: 8px;
-    cursor: pointer;
-    border: none;
-    color: #fff;
-    transition: background 0.2s;
-  }
-
-  .faktura-actions {
-    display: flex;
-    //flex-direction: row;   /* explícito */
-    gap: 12px;             
-    flex-shrink: 0;
-  }
-
-  .faktura-actions button {
-    padding: 10px 14px;
-    font-size: 22px;
-    border-radius: 8px;
-    cursor: pointer;
-    border: none;
-    color: #fff;
-    transition: background 0.2s;
-  }
-
+  .presupuesto-actions,
+  .faktura-actions,
   .kontratua-actions {
     display: flex;
-    //flex-direction: row;   /* explícito */
-    gap: 12px;             
+    gap: 12px;
     flex-shrink: 0;
   }
 
+  .presupuesto-actions button,
+  .faktura-actions button,
   .kontratua-actions button {
     padding: 10px 14px;
     font-size: 22px;

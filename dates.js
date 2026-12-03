@@ -7,17 +7,11 @@
 const Dates = {
   parse(inicio, fin) {
     const [eguna, hila, urtea] = inicio.split("/");
-    let egunaTitle = eguna;
-    let egunaFinal = eguna;
-
-    if (fin) {
-      const [egunaAmaiera] = fin.split("/");
-      egunaTitle = `${eguna}-${egunaAmaiera}`;
-      egunaFinal = `${eguna}-${egunaAmaiera}`;
-    }
+    const [egunaAmaiera] = fin ? fin.split("/") : [];
+    const egunaTitle = egunaAmaiera ? `${eguna}-${egunaAmaiera}` : eguna;
 
     return {
-      eguna: egunaFinal,
+      eguna: egunaTitle,
       egunaTitle,
       mes: CONFIG.TEXTS.MESES.ES[hila - 1],
       hilabetea: CONFIG.TEXTS.MESES.EU[hila - 1],

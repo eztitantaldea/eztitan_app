@@ -5,49 +5,36 @@
  */
 
 const FormParser = {
-  parseFromObject(v, env_data, pricing) {
+  parseFromObject(v, pricing) {
 
     const dateInfo = Dates.parse(v.dataInicio, v.dataFin);
-    temporada = Dates.obtenerTipoTemporada(v.dataInicio)
+    const temporada = Dates.obtenerTipoTemporada(v.dataInicio);
     const ekipoInfo = {
       type: v.ekipoa,
-      price: pricing.prices.equipos[v.ekipoa][temporada] //TODO calcular temporada
-    }
+      price: pricing.prices.equipos[v.ekipoa][temporada]
+    };
     const iraupena = String(v.iraupena);
 
-    let data_gehigarriak = [];
-    let prezio_gehigarria = 0;
-
+    const data_gehigarriak = [];
     if (v.haizeak) {
       data_gehigarriak.push({
         text: CONFIG.TEXTS.GEHIGARRIAK.HAIZEAK,
-        price: 350
+        price: CONFIG.GEHIGARRIAK.HAIZEAK
       });
     }
 
     if (v.afaria) {
       data_gehigarriak.push({
         text: CONFIG.TEXTS.GEHIGARRIAK.AFARIA,
-        price: 200
+        price: CONFIG.GEHIGARRIAK.AFARIA
       });
     }
-
-    /*if (v.sonExtra) {
-      data_gehigarriak.push({
-        text: CONFIG.TEXTS.GEHIGARRIAK.SON_EXTRA,
-        price: Number(v.precioSon || 0)
-      });
-    }
-
-    if (v.fueraNavarra) {
-      prezio_gehigarria = pricing.prices.extras.lejos;
-    }*/
 
     return {
       herria: Utils.capitalize(v.herria),
       probintzia: Utils.capitalize(v.probintzia),
       iraupena,
-      prezioGehigarria: prezio_gehigarria,
+      prezioGehigarria: 0,
       data_gehigarriak,
       incluirIraupena: v.incluirIraupena,
       incluirEkipoa: v.incluirEkipoa,

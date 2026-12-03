@@ -35,7 +35,7 @@ const CONFIG = {
     }
   },
   GEHIGARRIAK: {
-    HAIZEAK: "",
+    HAIZEAK: 350,
     AFARIA: 200,
     KANPO: 1000
   },

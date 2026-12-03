@@ -4,89 +4,53 @@
  * y calcula subtotal, IVA y total.
  */
 
-class Pricing{
-  constructor(){
-    const idSpreadsheet = '1KZVGm5eMrM_cUnNtv4LYYjC1PaCvG3ZB-tCTFiR9AXU';
-  
+class Pricing {
+  constructor(spreadsheetId) {
     try {
-      const ss = SpreadsheetApp.openById(idSpreadsheet);
-      const hoja = ss.getSheetByName('2027');
-      const datos = hoja.getDataRange().getValues();
-      this.obtenerDuraciones(hoja)
-      this.obtenerEkipoa(hoja)
+      const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+      const sheet = spreadsheet.getSheetByName('2027');
+      if (!sheet) throw new Error('No existe la hoja de precios "2027".');
 
-      this.prices = {duraciones: this.duraciones, equipos: this.equipos}
-
+      const rowCount = Math.max(0, sheet.getLastRow() - 2);
+      const rows = rowCount
+        ? sheet.getRange(3, 2, rowCount, 8).getValues()
+        : [];
+      this.prices = this.parsePrices(rows);
     } catch (error) {
-      console.error("Error en obtenerDatosPresupuesto: " + error.message);
-      throw new Error("No se pudo abrir el documento de Google Sheets.");
+      console.error(`Error al cargar los precios: ${error.message}`);
+      throw new Error(`No se pudieron cargar los precios: ${error.message}`);
     }
   }
-  
-  obtenerDuraciones(hoja) {
-    const lastRow = hoja.getLastRow();
-    
-    // Si no hay datos a partir de la fila 2, devolvemos un objeto vacío
-    if (lastRow < 3) return [];
 
-    const range = hoja.getRange(3, 2, lastRow - 1, 2); // Columnas B y C desde la fila 2
-    const values = range.getValues();
-    
-    this.duraciones = {};
-    
-    values.forEach(row => {
-      if(row[0] !== ""){
-        this.duraciones[row[0]] = row[1]
+  parsePrices(rows) {
+    const duraciones = {};
+    const equipos = {};
+
+    rows.forEach(row => {
+      if (row[0] !== '' && row[0] != null) {
+        duraciones[row[0]] = row[1];
       }
-    })
-  }
 
-  obtenerEkipoa(hoja){
-    const lastRow = hoja.getLastRow();
-    
-    // Si no hay datos a partir de la fila 2, devolvemos un objeto vacío
-    if (lastRow < 3) return [];
-
-    const range = hoja.getRange(3, 5, lastRow - 1, 8); // Columnas B y C desde la fila 2
-    const values = range.getValues();
-    
-    this.equipos = {};
-    
-    values.forEach(row => {
-      if(row[0] !== ""){
-        this.equipos[row[0]] = {
-          "baja": row[1],
-          "media": row[2],
-          "alta_laborable": row[3],
-          "alta_finde": row[4]
-        }
+      if (row[3] !== '' && row[3] != null) {
+        equipos[row[3]] = {
+          baja: row[4],
+          media: row[5],
+          alta_laborable: row[6],
+          alta_finde: row[7]
+        };
       }
-    });   
-  }
+    });
 
-  readMap_(sheet, startCol) {
-    const values = sheet
-      .getRange(3, startCol, sheet.getLastRow() - 1, 2)
-      .getValues();
-
-    return values.reduce((acc, [key, value]) => {
-      if (key !== "" && key != null) {
-        acc[key.toString()] = Number(value);
-      }
-      return acc;
-    }, {});
+    return { duraciones, equipos };
   }
 
   calculate(data) {
-    let iraupenPrezioa = this.prices.duraciones[data.iraupena];
-    iraupenPrezioa += data.prezioGehigarria;
-
-    let subtotala = iraupenPrezioa + data.ekipo.price;
-
-    data.data_gehigarriak.forEach(g => {
-      subtotala += g.price;
-    });
-
+    const iraupenPrezioa =
+      this.prices.duraciones[data.iraupena] + data.prezioGehigarria;
+    const subtotala = data.data_gehigarriak.reduce(
+      (total, extra) => total + extra.price,
+      iraupenPrezioa + data.ekipo.price
+    );
     const iva = Math.ceil(subtotala * CONFIG.IVA * 100) / 100;
 
     return {
@@ -96,4 +60,4 @@ class Pricing{
       totala: subtotala + iva
     };
   }
-};
+}

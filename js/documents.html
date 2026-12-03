@@ -1,0 +1,136 @@
+<script>
+const DocumentUI = (() => {
+  const pdfModal = $('pdfModal');
+  const pdfIframe = $('pdfIframe');
+  const pdfClose = $('pdfClose');
+
+  pdfClose.onclick = () => {
+    pdfModal.classList.add('hidden');
+    pdfIframe.src = '';
+  };
+
+  function getFormPayload(form, docType) {
+    const prefix = `${docType}-`;
+    const cleaned = Object.fromEntries(
+      Object.entries(getFormData(form))
+        .map(([key, value]) => [
+          key.startsWith(prefix) ? key.slice(prefix.length) : key,
+          value
+        ])
+    );
+
+    return {
+      ...cleaned,
+      dataInicio: formatDate(cleaned.dataInicio),
+      dataFin: formatDate(cleaned.dataFin),
+      iraupena: getRadioValue(`${docType}-iraupena`),
+      ekipoa: getRadioValue(`${docType}-ekipoa`),
+      incluirIraupena: state.incluirIraupena,
+      incluirEkipoa: state.incluirEkipoa,
+      incluirHaizeak: state.incluirHaizeak,
+      word: cleaned.mantenerWord === 'on'
+    };
+  }
+
+  function submit({
+    form, docType, records, submitButton, successMessage, onSuccess, validate, prepareData
+  }) {
+    form.addEventListener('submit', event => {
+      if (validate && !validate()) {
+        event.preventDefault();
+        form.reportValidity();
+        return;
+      }
+
+      event.preventDefault();
+      submitButton.disabled = true;
+
+      const formData = getFormPayload(form, docType);
+      const data = prepareData ? prepareData(formData) : formData;
+      const documentName = `${docType.charAt(0).toUpperCase()}${docType.slice(1)}`;
+      Toast.show(`${documentName} sortzen…`, 'loading');
+
+      google.script.run
+        .withSuccessHandler(file => {
+          submitButton.disabled = false;
+          records.push(file);
+          if (onSuccess) onSuccess(file);
+          render(docType, records, remove);
+          Toast.show(successMessage, 'success');
+        })
+        .withFailureHandler(error => {
+          submitButton.disabled = false;
+          Toast.show(error.message || 'Errorea', 'error');
+        })
+        .submitDokumentua(data, docType);
+    });
+  }
+
+  function render(docType, records, onDelete) {
+    const wrapper = $(`${docType}List`);
+    const container = $(`${docType}Items`);
+    const classPrefix = docType === 'aurrekontua' ? 'presupuesto' : docType;
+
+    wrapper.classList.toggle('hidden', records.length === 0);
+    container.replaceChildren();
+
+    records.forEach((record, index) => {
+      const item = document.createElement('div');
+      item.className = `${classPrefix}-item`;
+
+      const name = document.createElement('span');
+      name.className = `${classPrefix}-name`;
+      name.textContent = record.name;
+      item.appendChild(name);
+
+      const actions = document.createElement('div');
+      actions.className = `${classPrefix}-actions`;
+      actions.append(
+        createActionButton('view', 'M12 5c-7 0-10 7-10 7s3 7 10 7 10-7 10-7-3-7-10-7zm0 12a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z'),
+        createActionButton('download', 'M12 3v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3h2zM5 19h14v2H5z'),
+        createActionButton('delete', 'M6 7h12l-1 14H7L6 7zm3-4h6l1 2H8l1-2z')
+      );
+      item.appendChild(actions);
+
+      const [viewButton, downloadButton, deleteButton] = actions.querySelectorAll('button');
+      viewButton.onclick = () => {
+        pdfIframe.src = record.viewUrl;
+        pdfModal.classList.remove('hidden');
+      };
+      downloadButton.onclick = () => window.open(record.downloadUrl, '_blank');
+      deleteButton.onclick = () => onDelete(docType, records, index);
+
+      container.appendChild(item);
+    });
+  }
+
+  function createActionButton(action, path) {
+    const button = document.createElement('button');
+    button.className = 'pdf-action-button';
+    button.type = 'button';
+    button.dataset.action = action;
+    button.innerHTML = `<svg class="button-icon" viewBox="0 0 24 24"><path d="${path}"/></svg>`;
+    return button;
+  }
+
+  function remove(docType, records, index) {
+    const record = records[index];
+    if (!confirm(`Eliminar ${record.name}?`)) return;
+
+    const documentName = `${docType.charAt(0).toUpperCase()}${docType.slice(1)}`;
+    Toast.show(`${documentName} ezabatzen...`, 'loading');
+    google.script.run
+      .withSuccessHandler(() => {
+        records.splice(index, 1);
+        render(docType, records, remove);
+        Toast.show(`${documentName} ezabatuta`, 'success');
+      })
+      .withFailureHandler(error => {
+        Toast.show(error.message || 'Error al eliminar', 'error');
+      })
+      .deleteDokumentua(record.id);
+  }
+
+  return { submit };
+})();
+</script>

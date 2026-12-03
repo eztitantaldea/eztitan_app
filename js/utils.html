@@ -15,4 +15,29 @@
   function getFormData(form) {
     return Object.fromEntries(new FormData(form));
   }
+
+  function renderRadioOptions(container, values, name, labelSuffix = '') {
+    container.replaceChildren();
+
+    values.forEach((value, index) => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'radio-option secondary-text';
+
+      const id = `${name}_${index}`;
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.id = id;
+      input.name = name;
+      input.value = value;
+      input.required = index === 0;
+
+      const label = document.createElement('label');
+      label.className = 'radio-option-inner';
+      label.htmlFor = id;
+      label.textContent = `${value}${labelSuffix}`;
+
+      wrapper.append(input, label);
+      container.appendChild(wrapper);
+    });
+  }
 </script>

@@ -25,11 +25,7 @@
 
   function showSection(name) {
     Object.values(sections).forEach(s => s.classList.add('hidden'));
-    if(name=='factura'){
-      sections['submenuFactura'].classList.remove('hidden');
-    }else{
-      sections[name].classList.remove('hidden');
-    }
+    sections[name === 'factura' ? 'submenuFactura' : name].classList.remove('hidden');
     btnMenu.classList.toggle('hidden', name === 'menu');
   }
 
@@ -42,46 +38,14 @@
   function renderizarDuraciones(duraciones, seccion) {
     const contenedor = $(`${seccion}-listaIraupenas`);
     if (!contenedor) return;
-    
-    contenedor.innerHTML = '';
-
-    duraciones.forEach((item, index) => {
-      const div = document.createElement('div');
-      div.className = 'radio-option secondary-text';
-      
-      const inputId = `${seccion}-iraupena_${index}`;
-      const inputName = `${seccion}-iraupena`;
-      
-      div.innerHTML = `
-        <input type="radio" id="${inputId}" name="${inputName}" value="${item}" ${index === 0 ? 'required' : ''}>
-        <label class="radio-option-inner" for="${inputId}">${item} ordu</label>
-      `;
-      
-      contenedor.appendChild(div);
-    });
+    renderRadioOptions(contenedor, duraciones, `${seccion}-iraupena`, ' ordu');
   }
 
 
   function renderizarEkipoak(equipos, seccion) {
     const contenedor = $(`${seccion}-listaEkipoak`);
     if (!contenedor) return;
-    
-    contenedor.innerHTML = '';
-
-    equipos.forEach((item, index) => {
-      const div = document.createElement('div');
-      div.className = 'radio-option secondary-text';
-      
-      const inputId = `${seccion}-ekipoa_${index}`;
-      const inputName = `${seccion}-ekipoa`;
-      
-      div.innerHTML = `
-        <input type="radio" id="${inputId}" name="${inputName}" value="${item}" ${index === 0 ? 'required' : ''}>
-        <label class="radio-option-inner" for="${inputId}">${item}</label>
-      `;
-      
-      contenedor.appendChild(div);
-    });
+    renderRadioOptions(contenedor, equipos, `${seccion}-ekipoa`);
   }
 
 </script>

@@ -6,25 +6,31 @@
 
 const Docs = {
   createDokumentua(env_data, data, pricing, rawData, doctype){
-    let folderId = "";
-    let templateId = "";
+    const type = String(doctype || '').toLowerCase();
+    let folderId;
+    let templateId;
 
-    switch (doctype.toUpperCase()) {
-      case "AURREKONTUA":
+    switch (type) {
+      case 'aurrekontua':
         folderId = env_data.FOLDER_ID.AURREKONTUA;
-        templateId = env_data.TEMPLATE_ID.AURREKONTUA[data.ekipo.type]
+        templateId = env_data.TEMPLATE_ID.AURREKONTUA[data.ekipo.type];
         break;
 
-      case "FAKTURA":
+      case 'faktura':
         folderId = env_data.FOLDER_ID.FAKTURA;
         templateId = env_data.TEMPLATE_ID.FAKTURA;
         break;
 
-      case "KONTRATUA":
+      case 'kontratua':
         folderId = env_data.FOLDER_ID.KONTRATUA;
         templateId = env_data.TEMPLATE_ID.KONTRATUA;
         break;
+
+      default:
+        throw new Error(`Tipo de documento desconocido: ${doctype}`);
     }
+
+    if (!templateId) throw new Error(`No hay plantilla configurada para ${type}.`);
   
     let folder = DriveApp.getFolderById(folderId);
 
@@ -51,15 +57,17 @@ const Docs = {
       map[`{{G_PREZIO_${i + 1}}}`] = g.price != null ? Utils.formatEuro(g.price) : "";
     }
 
-    let nombreFinal = ''
-    let descriptionData = {}
-    if(doctype === 'aurrekontua'){
-      [descriptionData, nombreFinal, folder] = this.createAurrekontua(data, rawData, folderId)
-    }else if(doctype === 'faktura'){
-      [nombreFinal, folder] = this.createFaktura(rawData, map, folderId)
-    }else if(doctype === 'kontratua'){
-      nombreFinal = this.createKontratua(map, rawData, data)
+    let nombreFinal;
+    let descriptionData = {};
+    if (type === 'aurrekontua') {
+      ({ descriptionData, nombreFinal, folder } =
+        this.createAurrekontua(data, rawData, folderId));
+    } else if (type === 'faktura') {
+      ({ nombreFinal, folder } = this.createFaktura(rawData, map, folderId));
+    } else {
+      nombreFinal = this.createKontratua(map, rawData, data);
     }
+
     const copy = DriveApp.getFileById(templateId).makeCopy(nombreFinal, folder);
     const doc = DocumentApp.openById(copy.getId());
     const body = doc.getBody();
@@ -85,7 +93,7 @@ const Docs = {
     if (data.incluirEkipoa) nombreFinal += ` - ${CONFIG.TEXTS.EKIPOA.TITLE[data.ekipo.type]}`;
     if (data.incluirHaizeak) nombreFinal += ` - Haizeak`;
     
-    emitido_folder = getOrCreateEmitidoFolder(folderId, data.date.urtea, "")
+    const emitidoFolder = getOrCreateEmitidoFolder(folderId, data.date.urtea, "")
 
     const descriptionData = { ...rawData };
 
@@ -94,7 +102,7 @@ const Docs = {
     delete descriptionData.incluirHaizeak;
     delete descriptionData.incluirIraupena;
 
-    return [descriptionData, nombreFinal, emitido_folder]
+    return { descriptionData, nombreFinal, folder: emitidoFolder };
   },
   
   createFaktura(rawData, map, folderId) {
@@ -103,20 +111,19 @@ const Docs = {
     const mm = String(hoy.getMonth() + 1).padStart(2, '0');
     const yyyy = hoy.getFullYear();
 
-    num_fakt = getNextFacturaNumber(folderId)
-    const { year, quarter } = getCurrentYearAndQuarter();
-    emitido_folder = getOrCreateEmitidoFolder(folderId, year, quarter)
+    const numFakt = getNextFacturaNumber(folderId);
+    const { year, quarter } = getCurrentYearAndQuarter(hoy);
+    const emitidoFolder = getOrCreateEmitidoFolder(folderId, year, quarter);
 
-
-    map['{{FAKTURA_ZBK}}'] = num_fakt
-    map['{{DATA_ESP}}'] = `${dd}-${mm}-${yyyy}`
-    map['{{DATA_EUS}}'] = `${yyyy}-${mm}-${dd}`
+    map['{{FAKTURA_ZBK}}'] = numFakt;
+    map['{{DATA_ESP}}'] = `${dd}-${mm}-${yyyy}`;
+    map['{{DATA_EUS}}'] = `${yyyy}-${mm}-${dd}`;
     map['{{BEZEROA}}'] = rawData.bezeroa;
     map['{{IFK}}'] = rawData.ifk;
     map['{{HELBIDEA}}'] = rawData.helbidea;
 
-    let nombreFinal = `${num_fakt} ${rawData.herria}`;
-    return [nombreFinal, emitido_folder]
+    const nombreFinal = `${numFakt} ${rawData.herria}`;
+    return { nombreFinal, folder: emitidoFolder };
   },
 
   createKontratua(map, rawData, data) {
@@ -142,16 +149,11 @@ const Docs = {
     const [inicio1, fin1] = pase1;
     const [inicio2, fin2] = pase2;
 
-    let text = ""
-    // Hay un solo pase
-    if (!inicio2 || !fin2) {
-      text = `desde las ${inicio1}h hasta las ${fin1}h (con un descanso de 30 minutos incluído).`;
-    } else {
-    // Hay dos pases
-      text = `desde las ${inicio1}h hasta las ${fin1}h y desde las ${inicio2}h hasta las ${fin2}h.`;
-    }
+    const text = !inicio2 || !fin2
+      ? `desde las ${inicio1}h hasta las ${fin1}h (con un descanso de 30 minutos incluído).`
+      : `desde las ${inicio1}h hasta las ${fin1}h y desde las ${inicio2}h hasta las ${fin2}h.`;
 
-    map['{{ORDUTEGIA_TEXT}}'] = text
+    map['{{ORDUTEGIA_TEXT}}'] = text;
 
     return nombreFinal
   }
@@ -160,16 +162,16 @@ const Docs = {
 function getOrCreateEmitidoFolder(folderID, year, quarter) {
   const root = DriveApp.getFolderById(folderID);
 
-  const quarters_text = {
+  const quartersText = {
     1: '1er trimestre',
     2: '2o trimestre',
     3: '3er trimestre',
     4: '4o trimestre'
   };
 
-  emitidoFolder = getOrCreateSubfolder(root, String(year));
-  if(quarter){
-    emitidoFolder = getOrCreateSubfolder(emitidoFolder, quarters_text[quarter]);
+  let emitidoFolder = getOrCreateSubfolder(root, String(year));
+  if (quarter) {
+    emitidoFolder = getOrCreateSubfolder(emitidoFolder, quartersText[quarter]);
     emitidoFolder = getOrCreateSubfolder(emitidoFolder, 'Emitidos');
   }
 
@@ -184,57 +186,33 @@ function getOrCreateSubfolder(parentFolder, name) {
 }
 
 
-function getCurrentYearAndQuarter() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const quarter = Math.floor(now.getMonth() / 3) + 1;
+function getCurrentYearAndQuarter(date = new Date()) {
+  const year = date.getFullYear();
+  const quarter = Math.floor(date.getMonth() / 3) + 1;
   return { year, quarter };
 }
 
 function extractFacturaNumber(name) {
-  let match = name.match(/^(\d{1,6})\s+/); // "000105 Gares.pdf"
-  if (!match) match = name.match(/^(\d{1,6})\./); // "56.xml"
+  const match = name.match(/^(\d{1,6})\s+/) || name.match(/^(\d{1,6})\./);
   return match ? parseInt(match[1], 10) : null;
 }
 
 function getLastFacturaNumberFast(rootFolder) {
   let max = 0;
-
   const years = rootFolder.getFolders();
-  const year_folders = []
+
   while (years.hasNext()) {
-    year_folders.push(years.next());
-  }
+    const quarters = years.next().getFolders();
+    while (quarters.hasNext()) {
+      const categories = quarters.next().getFolders();
+      while (categories.hasNext()) {
+        const category = categories.next();
+        if (category.getName() !== 'Emitidos') continue;
 
-  year_folders.sort((a, b) =>
-    b.getName().localeCompare(a.getName(), 'es', { numeric: true })
-  );
-
-  for(let i=0; i < year_folders.length; i++){
-    const trimestre = year_folders[i].getFolders()
-    const trimestre_folders = []
-    while (trimestre.hasNext()) {
-      trimestre_folders.push(trimestre.next());
-    }
-
-    trimestre_folders.sort((a, b) => {
-      const numA = parseInt(a.getName(), 10); // extrae el número al inicio
-      const numB = parseInt(b.getName(), 10);
-      return numB - numA; // descendente
-    });
-
-    for(let j=0; j < trimestre_folders.length; j++){
-      const subcarpeta = trimestre_folders[j].getFolders()
-      while (subcarpeta.hasNext()){
-        subcarpeta_facturas = subcarpeta.next()
-
-        if(subcarpeta_facturas.getName() == 'Emitidos'){
-          const files = subcarpeta_facturas.getFiles();
-          while (files.hasNext()) {
-            const file = files.next();
-            const num = extractFacturaNumber(file.getName());
-            if (num && num > max) max = num;
-          }
+        const files = category.getFiles();
+        while (files.hasNext()) {
+          const number = extractFacturaNumber(files.next().getName());
+          if (number && number > max) max = number;
         }
       }
     }
