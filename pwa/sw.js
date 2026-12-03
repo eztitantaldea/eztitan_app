@@ -1,14 +1,15 @@
-const CACHE_NAME = 'eztitan-shell-v4';
+const CACHE_NAME = 'eztitan-shell-v13';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css',
+  './styles.css?v=13',
   './form-styles.css',
   './config.js',
   './app.js',
   './manifest.webmanifest',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './logo.svg?v=13'
 ];
 
 self.addEventListener('install', event => {

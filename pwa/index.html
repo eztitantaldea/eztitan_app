@@ -7,13 +7,13 @@
     <meta name="mobile-web-app-capable" content="yes">
     <title>EZTitan</title>
     <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./styles.css?v=13">
     <link rel="stylesheet" href="./form-styles.css">
   </head>
   <body>
     <section id="authScreen" class="auth-screen" aria-labelledby="authTitle">
       <div class="auth-card">
-        <h1 id="authTitle">EZTitan</h1>
+        <h1 id="authTitle"><img src="./logo.svg?v=13" alt="EZTitan"></h1>
         <p>Inicia sesión con tu cuenta Google autorizada para continuar.</p>
         <button id="googleSignInButton" class="auth-button" type="button" disabled>
           Iniciar sesión con Google
@@ -26,9 +26,14 @@
 
     <div id="authApp" class="hidden">
       <header class="auth-header">
-        <span id="environmentBadge" class="environment-badge"></span>
-        <span id="authUserEmail"></span>
-        <button id="googleSignOutButton" class="menu-button" type="button">Cerrar sesión</button>
+        <details id="accountMenu" class="account-menu">
+          <summary class="account-menu-trigger" aria-controls="accountMenuPanel">Cuenta</summary>
+          <div id="accountMenuPanel" class="account-menu-panel">
+            <span id="environmentBadge" class="environment-badge"></span>
+            <span id="authUserEmail" class="account-menu-email"></span>
+            <button id="googleSignOutButton" type="button">Cerrar sesión</button>
+          </div>
+        </details>
       </header>
       <button id="btnMenu" class="menu-button hidden" type="button">☰ Menua</button>
       <main>
@@ -161,7 +166,7 @@
             <label class="checkbox-option" for="aurrekontua-mantenerWord"> Word fitxategi editagarria gorde</label>
           </div>
 
-          <p id="aurrekontua-api-status" role="status">La carga de tarifas y la generación del PDF se conectarán a Apps Script en el siguiente paso.</p>
+          <p id="aurrekontua-api-status" role="status"></p>
           <button id="aurrekontua-btnSubmit" class="label-title generate-button" type="submit" disabled>Sortu Aurrekontua</button>
         </form>
 
@@ -267,7 +272,7 @@
             <label class="checkbox-option" for="faktura-mantenerWord"> Word fitxategi editagarria gorde</label>
           </div>
 
-          <p id="faktura-api-status" role="status">Cargando tarifas y conexión con Apps Script…</p>
+          <p id="faktura-api-status" role="status"></p>
           <button id="faktura-btnSubmit" class="label-title generate-button" type="submit" disabled>Sortu Faktura</button>
         </form>
 
@@ -410,7 +415,7 @@
             <label class="checkbox-option" for="kontratua-mantenerWord"> Word fitxategi editagarria gorde</label>
           </div>
 
-          <p id="kontratua-api-status" role="status">Cargando tarifas y conexión con Apps Script…</p>
+          <p id="kontratua-api-status" role="status"></p>
           <button id="kontratua-btnSubmit" class="label-title generate-button" type="submit" disabled>Sortu Kontratua</button>
         </form>
 

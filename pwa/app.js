@@ -31,6 +31,7 @@ const authApp = document.getElementById('authApp');
 const authStatus = document.getElementById('authStatus');
 const environmentBadge = document.getElementById('environmentBadge');
 const authUserEmail = document.getElementById('authUserEmail');
+const accountMenu = document.getElementById('accountMenu');
 const googleSignInButton = document.getElementById('googleSignInButton');
 const googleSignOutButton = document.getElementById('googleSignOutButton');
 environmentBadge.textContent = IS_PROBA_ENVIRONMENT ? 'PROBA · PRUEBAS' : 'LAN · PRODUCCIÓN';
@@ -100,6 +101,16 @@ googleSignOutButton.addEventListener('click', async () => {
   } catch (error) {
     authStatus.textContent = `No se pudo cerrar la sesión: ${error.message}`;
   }
+});
+
+document.addEventListener('click', event => {
+  if (!accountMenu.contains(event.target)) accountMenu.open = false;
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !accountMenu.open) return;
+  accountMenu.open = false;
+  accountMenu.querySelector('summary').focus();
 });
 
 budgetForm.addEventListener('submit', event => {
@@ -477,12 +488,7 @@ function resetInvoiceForm() {
   invoiceForm.reset();
   document.getElementById('container-faktura-dataFin').classList.add('hidden');
   document.getElementById('faktura-dataFin').disabled = true;
-  const readyMessage = IS_PROBA_ENVIRONMENT
-    ? 'Tarifas y API PROBA listas para generar facturas de prueba.'
-    : 'Tarifas y API de producción listas para generar facturas.';
-  invoiceStatus.textContent = documentApiReady
-    ? readyMessage
-    : 'Cargando tarifas y conexión con Apps Script…';
+  invoiceStatus.textContent = '';
   invoiceForm.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
@@ -891,15 +897,9 @@ async function loadBudgetConfig() {
     invoiceSubmitButton.disabled = false;
     contractSubmitButton.disabled = false;
     budgetSelectorButton.disabled = false;
-    budgetStatus.textContent = IS_PROBA_ENVIRONMENT
-      ? 'Tarifas y API PROBA listas. Los documentos se guardarán en las carpetas de prueba.'
-      : 'Tarifas y API de producción listas. Los documentos se guardarán en las carpetas de producción.';
-    invoiceStatus.textContent = IS_PROBA_ENVIRONMENT
-      ? 'Tarifas y API PROBA listas para generar facturas de prueba.'
-      : 'Tarifas y API de producción listas para generar facturas.';
-    contractStatus.textContent = IS_PROBA_ENVIRONMENT
-      ? 'Tarifas y API PROBA listas para generar contratos de prueba.'
-      : 'Tarifas y API de producción listas para generar contratos.';
+    budgetStatus.textContent = '';
+    invoiceStatus.textContent = '';
+    contractStatus.textContent = '';
   } catch (error) {
     documentApiReady = false;
     budgetStatus.textContent = `No se pudieron cargar las tarifas: ${error.message}`;
@@ -945,6 +945,7 @@ async function handleFirebaseUserChanged(user) {
     contractSubmitButton.disabled = true;
     budgetSelectorButton.disabled = true;
     authUserEmail.textContent = '';
+    accountMenu.open = false;
     authApp.classList.add('hidden');
     authScreen.classList.remove('hidden');
     googleSignInButton.disabled = !firebaseAuth;
