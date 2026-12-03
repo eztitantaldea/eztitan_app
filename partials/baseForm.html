@@ -57,8 +57,8 @@
 
       <div class="checkbox-with-input">
         <input type="checkbox" id="<?= dokumentuMota + '-sonExtra' ?>" name="<?= dokumentuMota + '-sonExtra' ?>">
-        <label class="checkbox-option checkbox-option-inner" for="<?= dokumentuMota + '-sonExtra' ?>">Sonorización extra:</label>
-        <input class="secondary-text sonExtraInput" type="number" id="<?= dokumentuMota + '-precioSon' ?>" name="<?= dokumentuMota + '-precioSon' ?>" placeholder="Prezioa" min="0">
+        <label class="checkbox-option checkbox-option-inner" for="<?= dokumentuMota + '-sonExtra' ?>">Sonorizazio gehigarria:</label>
+        <input class="secondary-text sonExtraInput" type="number" id="<?= dokumentuMota + '-precioSon' ?>" name="<?= dokumentuMota + '-precioSon' ?>" placeholder="Prezioa" min="0" step="0.01">
         <label class="money">€</label>
       </div>
 
@@ -67,6 +67,24 @@
 
       <!--<?!= txertatu('partials_presupuesto_otros'); ?>-->
     </div>
+
+    <aside id="<?= dokumentuMota + '-prezio-aurrebista' ?>" class="price-preview" aria-live="polite">
+      <h3>Prezioaren aurrebista</h3>
+      <p class="price-preview-status" data-prezio-egoera>
+        Hautatu data, iraupena eta ekipoa prezioa kalkulatzeko.
+      </p>
+      <dl class="price-preview-breakdown" data-prezio-xehetasunak hidden>
+        <div><dt>Iraupena</dt><dd data-prezioa="iraupena"></dd></div>
+        <div><dt>Ekipoa</dt><dd data-prezioa="ekipoa"></dd></div>
+        <div data-son-extra-lerroa hidden>
+          <dt>Sonorizazio gehigarria</dt><dd data-prezioa="son-extra"></dd>
+        </div>
+        <div class="price-preview-extras" data-prezio-gehigarriak></div>
+        <div class="price-preview-subtotal"><dt>Azpitotala</dt><dd data-prezioa="azpitotala"></dd></div>
+        <div><dt>BEZa</dt><dd data-prezioa="bez"></dd></div>
+        <div class="price-preview-total"><dt>Guztira</dt><dd data-prezioa="guztira"></dd></div>
+      </dl>
+    </aside>
 
     <div class="field apartado checkbox-group">
       <input type="checkbox" id="<?= dokumentuMota + '-mantenerWord' ?>" name="<?= dokumentuMota + '-mantenerWord' ?>">

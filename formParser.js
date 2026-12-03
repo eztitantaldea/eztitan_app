@@ -20,6 +20,18 @@ const InprimakiIrakurlea = {
     };
     const iraupena = String(inprimakiDatuak.iraupena);
     const gehigarriak = [];
+    let prezioGehigarria = 0;
+
+    if (inprimakiDatuak.sonExtra) {
+      const soinuarenPrezioGordina = inprimakiDatuak.precioSon;
+      const soinuarenPrezioa = Number(soinuarenPrezioGordina);
+      if (soinuarenPrezioGordina == null ||
+          String(soinuarenPrezioGordina).trim() === '' ||
+          !Number.isFinite(soinuarenPrezioa) || soinuarenPrezioa < 0) {
+        throw new Error('Sartu sonorizazio gehigarriaren prezio baliozko bat.');
+      }
+      prezioGehigarria = soinuarenPrezioa;
+    }
 
     if (inprimakiDatuak.haizeak) {
       gehigarriak.push({
@@ -35,11 +47,18 @@ const InprimakiIrakurlea = {
       });
     }
 
+    if (inprimakiDatuak.fueraNavarra) {
+      gehigarriak.push({
+        testua: KONFIGURAZIOA.TESTUAK.GEHIGARRIAK.NAFARROATIK_KANPO,
+        prezioa: KONFIGURAZIOA.GEHIGARRIAK.KANPO
+      });
+    }
+
     return {
       herria: Tresnak.hitzakIzenLarrizIdatzi(inprimakiDatuak.herria),
       probintzia: Tresnak.hitzakIzenLarrizIdatzi(inprimakiDatuak.probintzia),
       iraupena,
-      prezioGehigarria: 0,
+      prezioGehigarria,
       gehigarriak,
       iraupenaIzenburuan: inprimakiDatuak.incluirIraupena,
       ekipoaIzenburuan: inprimakiDatuak.incluirEkipoa,

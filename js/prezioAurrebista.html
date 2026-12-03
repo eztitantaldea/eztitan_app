@@ -1,0 +1,194 @@
+<script>
+/**
+ * Inprimakiko aukeren arabera prezioaren banakapena kalkulatu eta erakusten du.
+ */
+const PrezioAurrebista = (() => {
+  const aurrebistaDatuak = INGURUNE_GLOBALA.prezioDatuak;
+
+  /**
+   * HTML data-eremuko AAAA-HH-EE data tarifa-denboraldira esleitzen du.
+   * Denboraldi-araua Datak.denboraldiaLortu funtzioarekin bat dator.
+   * @param {string} isoData HTML data-eremuko AAAA-HH-EE balioa.
+   * @returns {string} Tarifaren denboraldi-gakoa.
+   */
+  function denboraldiaAurkitu(isoData) {
+    const [urtea, hila, eguna] = isoData.split('-');
+    const data = new Date(`${hila}/${eguna}/${urtea}`);
+    const hilabeteZenbakia = data.getMonth() + 1;
+    const astekoEguna = data.getDay();
+
+    if ([4, 5, 10].includes(hilabeteZenbakia)) return 'ertaina';
+    if (hilabeteZenbakia >= 6 && hilabeteZenbakia <= 9) {
+      return astekoEguna <= 4 ? 'goikoLaneguna' : 'goikoAsteburua';
+    }
+
+    return 'baxua';
+  }
+
+  /**
+   * Aukeratutako iraupena, ekipoa eta gehigarriak prezio-banaketa bihurtzen ditu.
+   * @param {Object} aukerak Data, iraupena, ekipoa eta hautatutako gehigarriak.
+   * @returns {Object|null} Prezio-banaketa edo null derrigorrezko aukerak falta badira.
+   */
+  function kalkulatu(aukerak) {
+    if (!aukerak.data || !aukerak.iraupena || !aukerak.ekipoa) return null;
+
+    const iraupenarenTarifa = Number(aurrebistaDatuak.tarifak.iraupenak[aukerak.iraupena]);
+    const denboraldia = denboraldiaAurkitu(aukerak.data);
+    const ekipoTarifak = aurrebistaDatuak.tarifak.ekipoak[aukerak.ekipoa];
+    const ekipoarenTarifa = ekipoTarifak && Number(ekipoTarifak[denboraldia]);
+
+    if (!Number.isFinite(iraupenarenTarifa) || !Number.isFinite(ekipoarenTarifa)) {
+      throw new Error('Ez dago tarifarik hautatutako iraupen edo ekipoarentzat.');
+    }
+
+    let sonorizazioPrezioa = 0;
+    if (aukerak.sonExtra) {
+      if (String(aukerak.sonExtraPrezioa).trim() === '') {
+        throw new Error('Sartu sonorizazio gehigarriaren prezioa.');
+      }
+
+      sonorizazioPrezioa = Number(aukerak.sonExtraPrezioa);
+      if (!Number.isFinite(sonorizazioPrezioa) || sonorizazioPrezioa < 0) {
+        throw new Error('Sartu sonorizazio gehigarriaren prezio baliozko bat.');
+      }
+    }
+
+    const gehigarriak = [];
+    if (aukerak.haizeak) {
+      gehigarriak.push({
+        izena: aurrebistaDatuak.gehigarrienTestuak.HAIZEAK,
+        prezioa: Number(aurrebistaDatuak.gehigarriak.HAIZEAK)
+      });
+    }
+    if (aukerak.afaria) {
+      gehigarriak.push({
+        izena: aurrebistaDatuak.gehigarrienTestuak.AFARIA,
+        prezioa: Number(aurrebistaDatuak.gehigarriak.AFARIA)
+      });
+    }
+    if (aukerak.fueraNavarra) {
+      gehigarriak.push({
+        izena: aurrebistaDatuak.gehigarrienTestuak.NAFARROATIK_KANPO,
+        prezioa: Number(aurrebistaDatuak.gehigarriak.KANPO)
+      });
+    }
+
+    const azpitotala = gehigarriak.reduce(
+      (guztira, gehigarria) => guztira + gehigarria.prezioa,
+      iraupenarenTarifa + sonorizazioPrezioa + ekipoarenTarifa
+    );
+    const bez = Math.ceil(azpitotala * aurrebistaDatuak.bez * 100) / 100;
+
+    return {
+      iraupenarenTarifa,
+      ekipoarenTarifa,
+      sonorizazioPrezioa,
+      sonExtra: aukerak.sonExtra,
+      gehigarriak,
+      azpitotala,
+      bez,
+      guztira: azpitotala + bez
+    };
+  }
+
+  /**
+   * Prezioaren xehetasunak erakutsi edo osatu gabeko datuen mezua bistaratzen du.
+   * @param {string} dokumentuMota Inprimakiaren HTML aurrizkia.
+   * @returns {void}
+   */
+  function eguneratu(dokumentuMota) {
+    const inprimakia = $(`${dokumentuMota}Form`);
+    const aurrebista = $(`${dokumentuMota}-prezio-aurrebista`);
+    if (!inprimakia || !aurrebista) return;
+
+    const sonExtraAukera = $(`${dokumentuMota}-sonExtra`);
+    const sonExtraPrezioa = $(`${dokumentuMota}-precioSon`);
+    sonExtraPrezioa.disabled = !sonExtraAukera.checked;
+    sonExtraPrezioa.required = sonExtraAukera.checked;
+
+    const egoeraMezua = aurrebista.querySelector('[data-prezio-egoera]');
+    const xehetasunak = aurrebista.querySelector('[data-prezio-xehetasunak]');
+    const aukerak = {
+      data: $(`${dokumentuMota}-dataInicio`).value,
+      iraupena: irratiBotoiarenBalioaLortu(`${dokumentuMota}-iraupena`),
+      ekipoa: irratiBotoiarenBalioaLortu(`${dokumentuMota}-ekipoa`),
+      haizeak: $(`${dokumentuMota}-haizeak`).checked,
+      afaria: $(`${dokumentuMota}-afaria`).checked,
+      sonExtra: sonExtraAukera.checked,
+      sonExtraPrezioa: sonExtraPrezioa.value,
+      fueraNavarra: $(`${dokumentuMota}-fueraNavarra`).checked
+    };
+
+    try {
+      const prezioak = kalkulatu(aukerak);
+      if (!prezioak) {
+        egoeraMezua.textContent = 'Hautatu data, iraupena eta ekipoa prezioa kalkulatzeko.';
+        xehetasunak.hidden = true;
+        return;
+      }
+
+      aurrebista.querySelector('[data-prezioa="iraupena"]').textContent =
+        euroakFormateatu(prezioak.iraupenarenTarifa);
+      aurrebista.querySelector('[data-prezioa="ekipoa"]').textContent =
+        euroakFormateatu(prezioak.ekipoarenTarifa);
+
+      const sonExtraLerroa = aurrebista.querySelector('[data-son-extra-lerroa]');
+      sonExtraLerroa.hidden = !prezioak.sonExtra;
+      aurrebista.querySelector('[data-prezioa="son-extra"]').textContent =
+        euroakFormateatu(prezioak.sonorizazioPrezioa);
+
+      const gehigarrienZerrenda = aurrebista.querySelector('[data-prezio-gehigarriak]');
+      gehigarrienZerrenda.replaceChildren();
+      prezioak.gehigarriak.forEach(gehigarria => {
+        const lerroa = document.createElement('div');
+        const izena = document.createElement('dt');
+        const prezioa = document.createElement('dd');
+        izena.textContent = gehigarria.izena.split('\n')[0];
+        prezioa.textContent = euroakFormateatu(gehigarria.prezioa);
+        lerroa.append(izena, prezioa);
+        gehigarrienZerrenda.appendChild(lerroa);
+      });
+
+      aurrebista.querySelector('[data-prezioa="azpitotala"]').textContent =
+        euroakFormateatu(prezioak.azpitotala);
+      aurrebista.querySelector('[data-prezioa="bez"]').textContent =
+        euroakFormateatu(prezioak.bez);
+      aurrebista.querySelector('[data-prezioa="guztira"]').textContent =
+        euroakFormateatu(prezioak.guztira);
+
+      egoeraMezua.textContent = '';
+      xehetasunak.hidden = false;
+    } catch (errorea) {
+      egoeraMezua.textContent = errorea.message;
+      xehetasunak.hidden = true;
+    }
+  }
+
+  /**
+   * Zenbatekoa bi dezimalekin eta euroaren ikurrarekin formateatzen du.
+   * @param {number} zenbatekoa Formateatu beharreko kopurua.
+   * @returns {string} Euro-kopuru formateatua.
+   */
+  function euroakFormateatu(zenbatekoa) {
+    return `${Number(zenbatekoa).toFixed(2)} €`;
+  }
+
+  ['aurrekontua', 'faktura', 'kontratua'].forEach(dokumentuMota => {
+    const inprimakia = $(`${dokumentuMota}Form`);
+    if (!inprimakia) return;
+
+    const sonExtraAukera = $(`${dokumentuMota}-sonExtra`);
+    sonExtraAukera.addEventListener('change', () => {
+      if (!sonExtraAukera.checked) $(`${dokumentuMota}-precioSon`).value = '';
+      eguneratu(dokumentuMota);
+    });
+
+    inprimakia.addEventListener('input', () => eguneratu(dokumentuMota));
+    inprimakia.addEventListener('change', () => eguneratu(dokumentuMota));
+    eguneratu(dokumentuMota);
+  });
+
+  return { eguneratu, kalkulatu };
+})();
+</script>

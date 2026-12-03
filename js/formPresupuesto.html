@@ -13,18 +13,9 @@ DokumentuUI.bidali({
 
 const haizeakAukera = $('aurrekontua-haizeak');
 const haizeakIzenburuaBotoia = $('aurrekontua-btnIncluirHaizeak');
-const sonorizazioGehigarriaAukera = $('aurrekontua-sonExtra');
-const sonorizazioGehigarriarenPrezioa = $('aurrekontua-precioSon');
 
-sonorizazioGehigarriarenPrezioa.disabled = true;
 haizeakIzenburuaBotoia.disabled = true;
 haizeakIzenburuaBotoia.classList.remove('active');
-
-sonorizazioGehigarriaAukera.onchange = () => {
-  sonorizazioGehigarriarenPrezioa.disabled = !sonorizazioGehigarriaAukera.checked;
-  sonorizazioGehigarriarenPrezioa.required = sonorizazioGehigarriaAukera.checked;
-  if (!sonorizazioGehigarriaAukera.checked) sonorizazioGehigarriarenPrezioa.value = '';
-};
 
 haizeakAukera.onchange = () => {
   if (haizeakAukera.checked) {

@@ -315,6 +315,72 @@ body {
     cursor: not-allowed;
   }
 
+  .price-preview {
+    margin: 24px 0;
+    padding: 32px 40px;
+    border: 2px solid #5c2483;
+    border-radius: 20px;
+    background: #f8f4ff;
+  }
+
+  .price-preview h3 {
+    margin: 0 0 16px;
+    color: #5c2483;
+    font-size: 40px;
+    font-weight: 500;
+  }
+
+  .price-preview-status {
+    margin: 0;
+    color: #5f6368;
+    font-size: 26px;
+  }
+
+  .price-preview-breakdown {
+    margin: 0;
+  }
+
+  .price-preview-breakdown > div:not(.price-preview-extras),
+  .price-preview-breakdown .price-preview-extras > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 12px 0;
+    border-bottom: 1px solid #ded7ea;
+  }
+
+  .price-preview [hidden] {
+    display: none !important;
+  }
+
+  .price-preview-breakdown dt,
+  .price-preview-breakdown dd {
+    margin: 0;
+    font-size: 28px;
+  }
+
+  .price-preview-breakdown dd {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .price-preview-breakdown .price-preview-subtotal {
+    margin-top: 12px;
+    border-top: 2px solid #c8bddb;
+  }
+
+  .price-preview-breakdown .price-preview-total {
+    border-bottom: 0;
+    color: #5c2483;
+    font-weight: 700;
+  }
+
+  .price-preview-breakdown .price-preview-total dt,
+  .price-preview-breakdown .price-preview-total dd {
+    font-size: 34px;
+  }
+
   #btnIncluirHaizeak {
     margin: 0px 0px 40px 35px;
   }

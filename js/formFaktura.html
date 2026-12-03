@@ -137,6 +137,7 @@ function fakturaInprimakiaGarbitu() {
 
   ['haizeak', 'afaria', 'sonExtra', 'fueraNavarra']
     .forEach(eremuIzena => $(`faktura-${eremuIzena}`).checked = false);
+  PrezioAurrebista.eguneratu('faktura');
 }
 
 /**
@@ -160,12 +161,13 @@ function aurrekontuarekinBete(aurrekontuDatuak) {
   ['haizeak', 'afaria', 'sonExtra', 'fueraNavarra'].forEach(eremuIzena => {
     $(`faktura-${eremuIzena}`).checked = Boolean(aurrekontuDatuak[eremuIzena]);
   });
-  if (aurrekontuDatuak.precioSon) {
+  if (aurrekontuDatuak.precioSon != null && aurrekontuDatuak.precioSon !== '') {
     $('faktura-precioSon').value = aurrekontuDatuak.precioSon;
   }
   if (!aurrekontuDatuak.dataFin) {
     $('faktura-dataInicio').value = dataISOraBihurtu(aurrekontuDatuak.dataInicio);
   }
+  PrezioAurrebista.eguneratu('faktura');
 }
 
 /**

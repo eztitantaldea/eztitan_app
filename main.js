@@ -25,7 +25,13 @@ function doGet(e) {
     const txantiloia = HtmlService.createTemplateFromFile('index');
     txantiloia.datuOrokorrak = {
       iraupenak: Object.keys(prezioKalkulagailua.tarifak.iraupenak),
-      ekipoak: Object.keys(prezioKalkulagailua.tarifak.ekipoak)
+      ekipoak: Object.keys(prezioKalkulagailua.tarifak.ekipoak),
+      prezioDatuak: {
+        tarifak: prezioKalkulagailua.tarifak,
+        gehigarriak: KONFIGURAZIOA.GEHIGARRIAK,
+        gehigarrienTestuak: KONFIGURAZIOA.TESTUAK.GEHIGARRIAK,
+        bez: KONFIGURAZIOA.BEZ
+      }
     };
 
     return txantiloia
