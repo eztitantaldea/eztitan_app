@@ -13,6 +13,9 @@ const budgetStatus = document.getElementById('aurrekontua-api-status');
 const invoiceForm = document.getElementById('fakturaForm');
 const invoiceSubmitButton = document.getElementById('faktura-btnSubmit');
 const invoiceStatus = document.getElementById('faktura-api-status');
+const contractForm = document.getElementById('kontratuaForm');
+const contractSubmitButton = document.getElementById('kontratua-btnSubmit');
+const contractStatus = document.getElementById('kontratua-api-status');
 const budgetSelectorButton = document.getElementById('btnDesdePresupuesto');
 const budgetSelectorModal = document.getElementById('modalSeleccionPresupuesto');
 const budgetSelectorSpinner = document.getElementById('spinnerSeleccionPresupuesto');
@@ -65,6 +68,23 @@ budgetForm.addEventListener('submit', event => {
 invoiceForm.addEventListener('submit', event => {
   event.preventDefault();
   submitInvoice();
+});
+
+contractForm.addEventListener('submit', event => {
+  event.preventDefault();
+  submitContract();
+});
+
+document.getElementById('kontratua-btnAddPase').addEventListener('click', event => {
+  event.currentTarget.disabled = true;
+  document.getElementById('kontratua-pase2').classList.remove('hidden');
+});
+
+document.getElementById('kontratua-btnRemovePase').addEventListener('click', () => {
+  document.getElementById('kontratua-btnAddPase').disabled = false;
+  document.getElementById('kontratua-pase2').classList.add('hidden');
+  document.getElementById('kontratua-inicioPase2').value = '';
+  document.getElementById('kontratua-finPase2').value = '';
 });
 
 function bindTitleToggle(buttonId, optionName) {
@@ -198,7 +218,11 @@ function addDocument(documentType, file) {
 
   const list = document.getElementById(`${documentType}List`);
   const items = document.getElementById(`${documentType}Items`);
-  const classPrefix = documentType === 'aurrekontua' ? 'presupuesto' : 'faktura';
+  const classPrefix = {
+    aurrekontua: 'presupuesto',
+    faktura: 'faktura',
+    kontratua: 'kontratua'
+  }[documentType];
   const row = document.createElement('div');
   row.className = `${classPrefix}-item`;
 
@@ -240,17 +264,26 @@ async function submitDocumentTest({
   pendingMessage,
   successMessage,
   errorPrefix,
+  validate,
+  prepareData,
   titleOptions = {},
   onSuccess
 }) {
-  if (submitButton.disabled || !form.reportValidity()) return;
+  if (submitButton.disabled) return;
+  if (validate && !validate()) {
+    form.reportValidity();
+    return;
+  }
+  if (!form.reportValidity()) return;
 
   submitButton.disabled = true;
   status.textContent = pendingMessage;
   try {
     const result = await postToAppsScript({
       action,
-      data: prepareDocumentData(form, documentType, titleOptions)
+      data: prepareData
+        ? prepareData(form)
+        : prepareDocumentData(form, documentType, titleOptions)
     });
     addDocument(documentType, result.data);
     if (onSuccess) onSuccess();
@@ -292,6 +325,96 @@ function submitInvoice() {
     errorPrefix: 'No se pudo crear la factura',
     onSuccess: resetInvoiceForm
   });
+}
+
+function submitContract() {
+  return submitDocumentTest({
+    action: 'submitContractTest',
+    documentType: 'kontratua',
+    form: contractForm,
+    submitButton: contractSubmitButton,
+    status: contractStatus,
+    pendingMessage: 'Generando contrato de prueba…',
+    successMessage: '¡Contrato de prueba creado!',
+    errorPrefix: 'No se pudo crear el contrato',
+    validate: validateContractForm,
+    prepareData: prepareContractData
+  });
+}
+
+function prepareContractData(form) {
+  const data = prepareDocumentData(form, 'kontratua');
+  return {
+    ...data,
+    ordutegia: [
+      [data.inicioPase1, data.finPase1],
+      [data.inicioPase2, data.finPase2]
+    ]
+  };
+}
+
+function validateContractForm() {
+  const validSchedule = validateContractSchedule();
+  const validFields = contractForm.checkValidity();
+  return validSchedule && validFields;
+}
+
+function validateContractSchedule() {
+  const firstStart = document.getElementById('kontratua-inicioPase1');
+  const firstEnd = document.getElementById('kontratua-finPase1');
+  const secondStart = document.getElementById('kontratua-inicioPase2');
+  const secondEnd = document.getElementById('kontratua-finPase2');
+  [firstStart, firstEnd, secondStart, secondEnd]
+    .forEach(input => input.setCustomValidity(''));
+
+  const duration = radioValue('kontratua-iraupena');
+  if (!duration) return false;
+  if (!firstStart.value) {
+    firstStart.setCustomValidity('Introduce la hora de inicio del primer pase.');
+    return false;
+  }
+  if (!firstEnd.value) {
+    firstEnd.setCustomValidity('Introduce la hora de fin del primer pase.');
+    return false;
+  }
+
+  const secondVisible = !document.getElementById('kontratua-pase2').classList.contains('hidden');
+  if (secondVisible && Boolean(secondStart.value) !== Boolean(secondEnd.value)) {
+    const missingInput = secondStart.value ? secondEnd : secondStart;
+    missingInput.setCustomValidity('Completa las horas de inicio y fin del segundo pase.');
+    return false;
+  }
+
+  const passes = [[firstStart.value, firstEnd.value]];
+  if (secondVisible && secondStart.value && secondEnd.value) {
+    passes.push([secondStart.value, secondEnd.value]);
+  }
+
+  const minutes = value => {
+    const [hours, remainder] = value.split(':').map(Number);
+    return hours * 60 + remainder;
+  };
+  const intervals = passes.map(([start, end]) => ({
+    start: minutes(start),
+    end: minutes(end)
+  }));
+  const firstPassEnd = intervals[0].end;
+  if (intervals.length === 2 && intervals[1].start < firstPassEnd) {
+    secondStart.setCustomValidity('El segundo pase no puede empezar antes de que termine el primero.');
+    return false;
+  }
+
+  const totalMinutes = intervals.reduce((total, interval) => {
+    const passDuration = interval.end >= interval.start
+      ? interval.end - interval.start
+      : interval.end + 24 * 60 - interval.start;
+    return total + passDuration;
+  }, 0);
+  if (Number(duration) * 60 !== totalMinutes) {
+    firstStart.setCustomValidity(`La duración total debe ser exactamente de ${duration} horas.`);
+    return false;
+  }
+  return true;
 }
 
 function resetInvoiceForm() {
@@ -684,11 +807,26 @@ async function loadBudgetConfig() {
       '',
       config.ekipoIzenak
     );
+    renderRadioOptions(
+      document.getElementById('kontratua-listaIraupenas'),
+      config.iraupenak,
+      'kontratua-iraupena',
+      ' ordu'
+    );
+    renderRadioOptions(
+      document.getElementById('kontratua-listaEkipoak'),
+      config.ekipoak,
+      'kontratua-ekipoa',
+      '',
+      config.ekipoIzenak
+    );
 
     initializePricePreview(config, 'aurrekontua');
     initializePricePreview(config, 'faktura');
+    initializePricePreview(config, 'kontratua');
     budgetStatus.textContent = 'Tarifas cargadas. Comprobando conexión con Apps Script…';
     invoiceStatus.textContent = 'Tarifas cargadas. Comprobando conexión con Apps Script…';
+    contractStatus.textContent = 'Tarifas cargadas. Comprobando conexión con Apps Script…';
     try {
       const health = await postToAppsScript({ action: 'health' });
       if (health.service !== 'apps-script' ||
@@ -700,16 +838,20 @@ async function loadBudgetConfig() {
       documentApiReady = true;
       budgetSubmitButton.disabled = false;
       invoiceSubmitButton.disabled = false;
+      contractSubmitButton.disabled = false;
       budgetSelectorButton.disabled = false;
       budgetStatus.textContent = 'Tarifas y API PROBA listas. Los documentos se guardarán en las carpetas de prueba.';
       invoiceStatus.textContent = 'Tarifas y API PROBA listas para generar facturas de prueba.';
+      contractStatus.textContent = 'Tarifas y API PROBA listas para generar contratos de prueba.';
     } catch (error) {
       budgetStatus.textContent = `Tarifas cargadas, pero la API POST no está lista: ${error.message}`;
       invoiceStatus.textContent = `Tarifas cargadas, pero la API POST no está lista: ${error.message}`;
+      contractStatus.textContent = `Tarifas cargadas, pero la API POST no está lista: ${error.message}`;
     }
   } catch (error) {
     budgetStatus.textContent = `No se pudieron cargar las tarifas: ${error.message}`;
     invoiceStatus.textContent = `No se pudieron cargar las tarifas: ${error.message}`;
+    contractStatus.textContent = `No se pudieron cargar las tarifas: ${error.message}`;
   }
 }
 

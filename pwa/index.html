@@ -256,9 +256,147 @@
         </div>
       </section>
 
-      <section id="formContrato" class="app-shell hidden" aria-labelledby="contratoTitle">
-        <h1 id="contratoTitle">Kontratuak</h1>
-        <p>Este formulario se migrará en el siguiente paso.</p>
+      <section id="formContrato" class="card hidden" aria-labelledby="contratoTitle">
+        <div class="field apartado">
+          <h2 id="contratoTitle">Kontratu-sortzailea</h2>
+          <span class="required secondary-text">* Nahitaezko eremua da</span>
+        </div>
+
+        <form id="kontratuaForm" class="baseForm" novalidate>
+          <div class="field apartado">
+            <label class="label-title" for="kontratua-bezeroa">Bezeroaren izena <span class="required">*</span></label>
+            <input id="kontratua-bezeroa" name="kontratua-bezeroa" required>
+          </div>
+
+          <div class="field apartado">
+            <label class="label-title" for="kontratua-ifk">IFK <span class="required">*</span></label>
+            <input id="kontratua-ifk" name="kontratua-ifk" required>
+          </div>
+
+          <div class="field apartado">
+            <label class="label-title" for="kontratua-ordezkaria">Ordezkaria <span class="required">*</span></label>
+            <input id="kontratua-ordezkaria" name="kontratua-ordezkaria" required>
+          </div>
+
+          <div class="field apartado">
+            <label class="label-title" for="kontratua-helbidea">Helbidea <span class="required">*</span></label>
+            <input id="kontratua-helbidea" name="kontratua-helbidea" required>
+          </div>
+
+          <div class="field apartado">
+            <label class="label-title" for="kontratua-herria">Herria <span class="required">*</span></label>
+            <input id="kontratua-herria" name="kontratua-herria" required>
+          </div>
+
+          <div class="field apartado">
+            <label class="label-title" for="kontratua-probintzia">Probintzia <span class="required">*</span></label>
+            <input id="kontratua-probintzia" name="kontratua-probintzia" required>
+          </div>
+
+          <div class="field apartado fechas-group">
+            <div class="fecha-item">
+              <label class="label-title" for="kontratua-dataInicio">Hasiera-data <span class="required">*</span></label>
+              <input class="secondary-text" type="date" id="kontratua-dataInicio" name="kontratua-dataInicio" required>
+            </div>
+            <div id="container-kontratua-dataFin" class="fecha-item hidden">
+              <label class="label-title" for="kontratua-dataFin">Amaiera-data</label>
+              <input class="secondary-text" type="date" id="kontratua-dataFin" name="kontratua-dataFin" disabled>
+            </div>
+          </div>
+
+          <div class="field apartado checkbox-group">
+            <label>Iraupena <span class="required">*</span></label>
+            <div id="kontratua-listaIraupenas"></div>
+          </div>
+
+          <div id="kontratua-ordutegia-field" class="field apartado checkbox-group">
+            <label>Ordutegia <span class="required">*</span></label>
+            <div class="pases-field">
+              <div id="kontratua-pase1" class="pase-horario">
+                <button id="kontratua-btnAddPase" class="pase-button pase-add" type="button" aria-label="Bigarren pasea gehitu" title="Bigarren pasea gehitu"><b>+</b></button>
+                <div class="pase-container-field">
+                  <div class="pase-titulo">1. Pasea</div>
+                  <div class="horario-row">
+                    <div class="time-field">
+                      <label for="kontratua-inicioPase1">Hasiera</label>
+                      <input type="time" id="kontratua-inicioPase1" name="inicioPase1">
+                    </div>
+                    <div class="time-field">
+                      <label for="kontratua-finPase1">Amaiera</label>
+                      <input type="time" id="kontratua-finPase1" name="finPase1">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div id="kontratua-pase2" class="pase-horario hidden">
+                <button id="kontratua-btnRemovePase" class="pase-button pase-remove" type="button" aria-label="Bigarren pasea kendu" title="Bigarren pasea kendu"><b>X</b></button>
+                <div class="pase-container-field">
+                  <div class="pase-titulo">2. Pasea</div>
+                  <div class="horario-row">
+                    <div class="time-field">
+                      <label for="kontratua-inicioPase2">Hasiera</label>
+                      <input type="time" id="kontratua-inicioPase2" name="inicioPase2">
+                    </div>
+                    <div class="time-field">
+                      <label for="kontratua-finPase2">Amaiera</label>
+                      <input type="time" id="kontratua-finPase2" name="finPase2">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field apartado checkbox-group">
+            <label>Ekipoa <span class="required">*</span></label>
+            <div id="kontratua-listaEkipoak"></div>
+          </div>
+
+          <div class="field apartado checkbox-group">
+            <label class="label-title">Gehigarriak</label>
+            <div class="flex-row-option">
+              <input type="checkbox" id="kontratua-haizeak" name="kontratua-haizeak" checked>
+              <label class="checkbox-option checkbox-option-inner" for="kontratua-haizeak">Haizeak</label>
+            </div>
+            <input type="checkbox" id="kontratua-afaria" name="kontratua-afaria">
+            <label class="checkbox-option checkbox-option-inner" for="kontratua-afaria">Afaria</label>
+            <div class="checkbox-with-input">
+              <input type="checkbox" id="kontratua-sonExtra" name="kontratua-sonExtra">
+              <label class="checkbox-option checkbox-option-inner" for="kontratua-sonExtra">Sonorizazio gehigarria:</label>
+              <input class="secondary-text sonExtraInput" type="number" id="kontratua-precioSon" name="kontratua-precioSon" placeholder="Prezioa" min="0" step="0.01" disabled>
+              <label class="money" for="kontratua-precioSon">€</label>
+            </div>
+            <input type="checkbox" id="kontratua-fueraNavarra" name="kontratua-fueraNavarra">
+            <label class="checkbox-option checkbox-option-inner" for="kontratua-fueraNavarra">Nafarroatik kanpo</label>
+          </div>
+
+          <aside id="kontratua-prezio-aurrebista" class="price-preview" aria-live="polite">
+            <h3>Prezioaren aurrebista</h3>
+            <p class="price-preview-status" data-prezio-egoera>Hautatu data, iraupena eta ekipoa prezioa kalkulatzeko.</p>
+            <dl class="price-preview-breakdown" data-prezio-xehetasunak hidden>
+              <div><dt>Iraupena</dt><dd data-prezioa="iraupena"></dd></div>
+              <div><dt>Ekipoa</dt><dd data-prezioa="ekipoa"></dd></div>
+              <div data-son-extra-lerroa hidden><dt>Sonorizazio gehigarria</dt><dd data-prezioa="son-extra"></dd></div>
+              <div class="price-preview-extras" data-prezio-gehigarriak></div>
+              <div class="price-preview-subtotal"><dt>Azpitotala</dt><dd data-prezioa="azpitotala"></dd></div>
+              <div><dt>BEZa</dt><dd data-prezioa="bez"></dd></div>
+              <div class="price-preview-total"><dt>Guztira</dt><dd data-prezioa="guztira"></dd></div>
+            </dl>
+          </aside>
+
+          <div class="field apartado checkbox-group">
+            <input type="checkbox" id="kontratua-mantenerWord" name="kontratua-mantenerWord">
+            <label class="checkbox-option" for="kontratua-mantenerWord"> Word fitxategi editagarria gorde</label>
+          </div>
+
+          <p id="kontratua-api-status" role="status">Cargando tarifas y conexión con Apps Script…</p>
+          <button id="kontratua-btnSubmit" class="label-title generate-button" type="submit" disabled>Sortu Kontratua</button>
+        </form>
+
+        <div id="kontratuaList" class="dokumentuakList field apartado hidden">
+          <h2>Sortutako kontratuak</h2>
+          <div id="kontratuaItems" class="dokumentuakItems"></div>
+        </div>
       </section>
     </main>
     <div id="modalSeleccionPresupuesto" class="card hidden" role="dialog" aria-modal="true" aria-labelledby="selectorPresupuestoTitle">

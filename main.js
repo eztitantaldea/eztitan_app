@@ -142,13 +142,19 @@ function doPost(e) {
     }
   }
 
-  const documentType = request.action === 'submitBudgetTest'
-    ? 'aurrekontua'
-    : request.action === 'submitInvoiceTest'
-      ? 'faktura'
-      : null;
-  if (!documentType) {
-    return apiJsonOutput_({ ok: false, error: 'Unknown API action.' });
+  let documentType;
+  switch (request.action) {
+    case 'submitBudgetTest':
+      documentType = 'aurrekontua';
+      break;
+    case 'submitInvoiceTest':
+      documentType = 'faktura';
+      break;
+    case 'submitContractTest':
+      documentType = 'kontratua';
+      break;
+    default:
+      return apiJsonOutput_({ ok: false, error: 'Unknown API action.' });
   }
 
   if (!request.data || typeof request.data !== 'object' || Array.isArray(request.data)) {
