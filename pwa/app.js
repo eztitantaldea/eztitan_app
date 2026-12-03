@@ -50,6 +50,11 @@ const budgetTitleOptions = {
 };
 let documentApiReady = false;
 
+function setAuthStatus(message) {
+  authStatus.textContent = message;
+  authStatus.classList.toggle('hidden', !message);
+}
+
 function showSection(sectionId) {
   for (const id of sectionIds) {
     document.getElementById(id).classList.toggle('hidden', id !== sectionId);
@@ -85,11 +90,11 @@ menuButton.addEventListener('click', () => {
 googleSignInButton.addEventListener('click', async () => {
   authNotice = '';
   googleSignInButton.disabled = true;
-  authStatus.textContent = 'Conectando con Google…';
+  setAuthStatus('');
   try {
     await firebaseSignIn(firebaseAuth, googleProvider);
   } catch (error) {
-    authStatus.textContent = `No se pudo iniciar sesión: ${error.message}`;
+    setAuthStatus(`No se pudo iniciar sesión: ${error.message}`);
     googleSignInButton.disabled = false;
   }
 });
@@ -99,7 +104,7 @@ googleSignOutButton.addEventListener('click', async () => {
   try {
     await firebaseSignOut(firebaseAuth);
   } catch (error) {
-    authStatus.textContent = `No se pudo cerrar la sesión: ${error.message}`;
+    setAuthStatus(`No se pudo cerrar la sesión: ${error.message}`);
   }
 });
 
@@ -950,7 +955,7 @@ async function handleFirebaseUserChanged(user) {
     authScreen.classList.remove('hidden');
     googleSignInButton.disabled = !firebaseAuth;
     clearAuthenticatedUiState();
-    authStatus.textContent = authNotice || 'Inicia sesión con una cuenta Google autorizada.';
+    setAuthStatus(authNotice);
     authNotice = '';
     return;
   }
@@ -959,7 +964,7 @@ async function handleFirebaseUserChanged(user) {
     clearAuthenticatedUiState();
   }
   currentFirebaseUser = user;
-  authStatus.textContent = 'Verificando tu cuenta y permisos…';
+  setAuthStatus('');
   googleSignInButton.disabled = true;
 
   try {
@@ -976,18 +981,18 @@ async function handleFirebaseUserChanged(user) {
     authUserEmail.textContent = user.email;
     authScreen.classList.add('hidden');
     authApp.classList.remove('hidden');
-    authStatus.textContent = 'Cargando tarifas…';
+    setAuthStatus('');
     await loadBudgetConfig();
   } catch (error) {
     authApp.classList.add('hidden');
     authScreen.classList.remove('hidden');
-    authStatus.textContent = error.message;
+    setAuthStatus(error.message);
     if (error.message.includes('no está autorizada')) {
       authNotice = error.message;
       try {
         await firebaseSignOut(firebaseAuth);
       } catch (signOutError) {
-        authStatus.textContent = `${error.message} No se pudo cerrar la sesión: ${signOutError.message}`;
+        setAuthStatus(`${error.message} No se pudo cerrar la sesión: ${signOutError.message}`);
       }
     } else {
       googleSignInButton.disabled = false;
@@ -1013,10 +1018,10 @@ async function initializeFirebaseAuthentication() {
     firebaseSignIn = authSdk.signInWithPopup;
     firebaseSignOut = authSdk.signOut;
     googleSignInButton.disabled = false;
-    authStatus.textContent = 'Inicia sesión con una cuenta Google autorizada.';
+    setAuthStatus('');
     authSdk.onAuthStateChanged(firebaseAuth, handleFirebaseUserChanged);
   } catch (error) {
-    authStatus.textContent = `No se pudo preparar el inicio de sesión: ${error.message}`;
+    setAuthStatus(`No se pudo preparar el inicio de sesión: ${error.message}`);
     googleSignInButton.disabled = true;
   }
 }

@@ -14,13 +14,11 @@
     <section id="authScreen" class="auth-screen" aria-labelledby="authTitle">
       <div class="auth-card">
         <h1 id="authTitle"><img src="./logo.svg?v=13" alt="EZTitan"></h1>
-        <p>Inicia sesión con tu cuenta Google autorizada para continuar.</p>
+        <p>Aurrekontuak, fakturak eta kontratuak kudeatzeko aplikazioa.</p>
         <button id="googleSignInButton" class="auth-button" type="button" disabled>
           Iniciar sesión con Google
         </button>
-        <p id="authStatus" role="status" aria-live="polite">
-          Preparando inicio de sesión…
-        </p>
+        <p id="authStatus" class="hidden" role="status" aria-live="polite"></p>
       </div>
     </section>
 
@@ -447,7 +445,7 @@
       </div>
     </div>
     <script src="./config.js"></script>
-    <script type="module" src="./app.js"></script>
+    <script type="module" src="./app.js?v=15"></script>
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {

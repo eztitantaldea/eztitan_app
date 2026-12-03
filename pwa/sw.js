@@ -1,11 +1,11 @@
-const CACHE_NAME = 'eztitan-shell-v13';
+const CACHE_NAME = 'eztitan-shell-v15';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css?v=13',
   './form-styles.css',
   './config.js',
-  './app.js',
+  './app.js?v=15',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
