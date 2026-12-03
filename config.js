@@ -9,8 +9,7 @@ const KONFIGURAZIOA = {
     GEHIGARRIAK: {
       HAIZEAK: "Haizeak (Tronboia eta tronpeta)\nVientos (Trombón y trompeta)",
       AFARIA: "Musikari eta teknikarien afaria\nCena de músicos y técnicos",
-      SON_EXTRA: "Sonorizazio gehigarria\nSonorización extra",
-      NAFARROATIK_KANPO: "Nafarroatik kanpo\nFuera de Navarra"
+      SON_EXTRA: "Sonorizazio gehigarria\nSonorización extra"
     },
     EKIPOA: {
       IZENBURUA: {

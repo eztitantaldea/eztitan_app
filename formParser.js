@@ -33,6 +33,10 @@ const InprimakiIrakurlea = {
       prezioGehigarria = soinuarenPrezioa;
     }
 
+    if (inprimakiDatuak.fueraNavarra) {
+      prezioGehigarria += KONFIGURAZIOA.GEHIGARRIAK.KANPO;
+    }
+
     if (inprimakiDatuak.haizeak) {
       gehigarriak.push({
         testua: KONFIGURAZIOA.TESTUAK.GEHIGARRIAK.HAIZEAK,
@@ -44,13 +48,6 @@ const InprimakiIrakurlea = {
       gehigarriak.push({
         testua: KONFIGURAZIOA.TESTUAK.GEHIGARRIAK.AFARIA,
         prezioa: KONFIGURAZIOA.GEHIGARRIAK.AFARIA
-      });
-    }
-
-    if (inprimakiDatuak.fueraNavarra) {
-      gehigarriak.push({
-        testua: KONFIGURAZIOA.TESTUAK.GEHIGARRIAK.NAFARROATIK_KANPO,
-        prezioa: KONFIGURAZIOA.GEHIGARRIAK.KANPO
       });
     }
 

@@ -33,12 +33,18 @@ const PrezioAurrebista = (() => {
   function kalkulatu(aukerak) {
     if (!aukerak.data || !aukerak.iraupena || !aukerak.ekipoa) return null;
 
-    const iraupenarenTarifa = Number(aurrebistaDatuak.tarifak.iraupenak[aukerak.iraupena]);
+    const oinarrizkoIraupenTarifa = Number(aurrebistaDatuak.tarifak.iraupenak[aukerak.iraupena]);
     const denboraldia = denboraldiaAurkitu(aukerak.data);
     const ekipoTarifak = aurrebistaDatuak.tarifak.ekipoak[aukerak.ekipoa];
     const ekipoarenTarifa = ekipoTarifak && Number(ekipoTarifak[denboraldia]);
+    const nafarroatikKanpokoGehikuntza = aukerak.fueraNavarra
+      ? Number(aurrebistaDatuak.gehigarriak.KANPO)
+      : 0;
+    const iraupenarenTarifa = oinarrizkoIraupenTarifa + nafarroatikKanpokoGehikuntza;
 
-    if (!Number.isFinite(iraupenarenTarifa) || !Number.isFinite(ekipoarenTarifa)) {
+    if (!Number.isFinite(oinarrizkoIraupenTarifa) ||
+        !Number.isFinite(ekipoarenTarifa) ||
+        !Number.isFinite(nafarroatikKanpokoGehikuntza)) {
       throw new Error('Ez dago tarifarik hautatutako iraupen edo ekipoarentzat.');
     }
 
@@ -67,13 +73,6 @@ const PrezioAurrebista = (() => {
         prezioa: Number(aurrebistaDatuak.gehigarriak.AFARIA)
       });
     }
-    if (aukerak.fueraNavarra) {
-      gehigarriak.push({
-        izena: aurrebistaDatuak.gehigarrienTestuak.NAFARROATIK_KANPO,
-        prezioa: Number(aurrebistaDatuak.gehigarriak.KANPO)
-      });
-    }
-
     const azpitotala = gehigarriak.reduce(
       (guztira, gehigarria) => guztira + gehigarria.prezioa,
       iraupenarenTarifa + sonorizazioPrezioa + ekipoarenTarifa
