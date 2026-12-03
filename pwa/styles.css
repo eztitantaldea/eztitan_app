@@ -97,6 +97,11 @@ p {
   cursor: pointer;
 }
 
+.opcion-presupuesto-selector,
+.cancel-menu-button {
+  position: static;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

@@ -110,6 +110,38 @@ function doPost(e) {
     });
   }
 
+  if (request.action === 'listBudgetsTest') {
+    try {
+      return apiJsonOutput_({ ok: true, data: aurrekontuakPROBALortu_() });
+    } catch (error) {
+      return apiJsonOutput_({
+        ok: false,
+        error: error && error.message ? error.message : 'Could not list PROBA budgets.'
+      });
+    }
+  }
+
+  if (request.action === 'getBudgetTest') {
+    if (!request.data || typeof request.data !== 'object' ||
+        Array.isArray(request.data) ||
+        typeof request.data.id !== 'string' ||
+        !request.data.id.trim()) {
+      return apiJsonOutput_({ ok: false, error: 'A budget id is required.' });
+    }
+
+    try {
+      return apiJsonOutput_({
+        ok: true,
+        data: aurrekontuDatuakPROBALortu_(request.data.id)
+      });
+    } catch (error) {
+      return apiJsonOutput_({
+        ok: false,
+        error: error && error.message ? error.message : 'Could not load the PROBA budget.'
+      });
+    }
+  }
+
   const documentType = request.action === 'submitBudgetTest'
     ? 'aurrekontua'
     : request.action === 'submitInvoiceTest'

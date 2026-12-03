@@ -154,7 +154,7 @@
         <h1 id="facturaTitle">Fakturak</h1>
         <div class="invoice-actions">
           <button id="btnDesdeCero" type="button">Berria</button>
-          <button id="btnDesdePresupuesto" type="button" disabled>Aurrekontutik (hurrengo urratsa)</button>
+          <button id="btnDesdePresupuesto" type="button" disabled>Aurrekontutik</button>
         </div>
       </section>
 
@@ -261,6 +261,18 @@
         <p>Este formulario se migrará en el siguiente paso.</p>
       </section>
     </main>
+    <div id="modalSeleccionPresupuesto" class="card hidden" role="dialog" aria-modal="true" aria-labelledby="selectorPresupuestoTitle">
+      <div class="field apartado" style="display: flex; flex-direction: column; gap: 20px; align-items: center; width: min(500px, 90vw); max-height: 80vh; overflow-y: auto;">
+        <h2 id="selectorPresupuestoTitle">Aukeratu aurrekontua</h2>
+        <p class="selector-presupuesto-info">
+          Aurrekontutik herria, probintzia, data, iraupena, ekipoa eta hautatutako aukerak kopiatuko dira.
+          Bezeroaren datuak fakturan bete beharko dira.
+        </p>
+        <div id="spinnerSeleccionPresupuesto" class="toast-spinner selector-presupuesto" role="status">Aurrekontuak kargatzen…</div>
+        <div id="listaPresupuestos" class="hidden"></div>
+        <button id="cancelarSeleccionPresupuesto" class="menu-button cancel-menu-button" type="button">Utzi</button>
+      </div>
+    </div>
     <div id="pdfModal" class="pdf-modal hidden">
       <div class="pdf-modal-content">
         <div class="pdf-modal-header">

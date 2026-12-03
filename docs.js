@@ -467,3 +467,79 @@ function aurrekontuDatuakLortu_(fitxategiId) {
   const fitxategia = DriveApp.getFileById(fitxategiId);
   return JSON.parse(fitxategia.getDescription());
 }
+
+/**
+ * PROBA inguruneko aurrekontuak eta haien inportazio-laburpenak itzultzen ditu.
+ * @returns {Array<Object>} PROBA karpetako PDF aurrekontuen laburpenak.
+ */
+function aurrekontuakPROBALortu_() {
+  const karpetaId = KONFIGURAZIOA.INGURUNEAK.PROBA.KARPETA_ID.AURREKONTUA;
+  const karpeta = DriveApp.getFolderById(karpetaId);
+  return aurrekontuPDFakKarpetaZuhaitzeanLortu_(karpeta)
+    .map(aurrekontuFitxategiaLaburtu_)
+    .filter(aurrekontuLaburpenaInportagarriaDa_);
+}
+
+/**
+ * PROBA karpetan dagoen aurrekontu baten metadatuak bakarrik irakurtzen ditu.
+ * @param {string} fitxategiId Aurrekontu-PDFaren identifikatzailea.
+ * @returns {Object} Fakturan inportatzeko datu gordinak.
+ */
+function aurrekontuDatuakPROBALortu_(fitxategiId) {
+  const karpetaId = KONFIGURAZIOA.INGURUNEAK.PROBA.KARPETA_ID.AURREKONTUA;
+  const karpeta = DriveApp.getFolderById(karpetaId);
+  const aurrekontuak = aurrekontuPDFakKarpetaZuhaitzeanLortu_(karpeta);
+  const fitxategia = aurrekontuak.find(item => item.getId() === fitxategiId);
+
+  if (!fitxategia) {
+    throw new Error('Budget not found in the PROBA folder.');
+  }
+
+  if (!aurrekontuLaburpenaInportagarriaDa_(aurrekontuFitxategiaLaburtu_(fitxategia))) {
+    throw new Error('The selected PROBA file is not an importable budget.');
+  }
+
+  const datuak = JSON.parse(fitxategia.getDescription() || '');
+  if (!datuak || typeof datuak !== 'object' || Array.isArray(datuak)) {
+    throw new Error('The PROBA budget has no importable data.');
+  }
+  return datuak;
+}
+
+/**
+ * Aurrekontu-laburpenak fakturara ekitaldi-datuak eramateko beharrezko eremuak dituela egiaztatzen du.
+ * @param {Object} laburpena Aurrekontu-fitxategiaren laburpena.
+ * @returns {boolean} Aurrekontua inporta badaiteke.
+ */
+function aurrekontuLaburpenaInportagarriaDa_(laburpena) {
+  const datuak = laburpena && laburpena.datuak;
+  return Boolean(
+    laburpena &&
+    laburpena.inportagarria &&
+    datuak &&
+    datuak.hasieraData &&
+    datuak.iraupena &&
+    datuak.ekipoa
+  );
+}
+
+/**
+ * Karpeta bateko eta haren azpikarpetetako PDFak biltzen ditu.
+ * @param {Object} karpeta Driveko bilatu beharreko karpeta.
+ * @returns {Array<Object>} Aurkitutako PDF fitxategiak.
+ */
+function aurrekontuPDFakKarpetaZuhaitzeanLortu_(karpeta) {
+  const fitxategiak = [];
+  const pdfak = karpeta.getFilesByType(MimeType.PDF);
+  while (pdfak.hasNext()) {
+    fitxategiak.push(pdfak.next());
+  }
+
+  const azpikarpetak = karpeta.getFolders();
+  while (azpikarpetak.hasNext()) {
+    const azpikoFitxategiak =
+      aurrekontuPDFakKarpetaZuhaitzeanLortu_(azpikarpetak.next());
+    azpikoFitxategiak.forEach(fitxategia => fitxategiak.push(fitxategia));
+  }
+  return fitxategiak;
+}

@@ -13,6 +13,11 @@ const budgetStatus = document.getElementById('aurrekontua-api-status');
 const invoiceForm = document.getElementById('fakturaForm');
 const invoiceSubmitButton = document.getElementById('faktura-btnSubmit');
 const invoiceStatus = document.getElementById('faktura-api-status');
+const budgetSelectorButton = document.getElementById('btnDesdePresupuesto');
+const budgetSelectorModal = document.getElementById('modalSeleccionPresupuesto');
+const budgetSelectorSpinner = document.getElementById('spinnerSeleccionPresupuesto');
+const budgetSelectorList = document.getElementById('listaPresupuestos');
+let budgetCache = null;
 const budgetTitleOptions = {
   duration: false,
   equipment: false,
@@ -40,6 +45,13 @@ document.getElementById('btnContrato').addEventListener('click', () => {
 document.getElementById('btnDesdeCero').addEventListener('click', () => {
   resetInvoiceForm();
   showSection('formFaktura');
+});
+budgetSelectorButton.addEventListener('click', () => {
+  resetInvoiceForm();
+  openBudgetSelector();
+});
+document.getElementById('cancelarSeleccionPresupuesto').addEventListener('click', () => {
+  budgetSelectorModal.classList.add('hidden');
 });
 menuButton.addEventListener('click', () => {
   showSection('mainMenu');
@@ -261,7 +273,10 @@ function submitBudget() {
     pendingMessage: 'Generando presupuesto de prueba…',
     successMessage: '¡Presupuesto creado!',
     errorPrefix: 'No se pudo crear el presupuesto',
-    titleOptions: budgetTitleOptions
+    titleOptions: budgetTitleOptions,
+    onSuccess: () => {
+      budgetCache = null;
+    }
   });
 }
 
@@ -287,6 +302,173 @@ function resetInvoiceForm() {
     ? 'Tarifas y API PROBA listas para generar facturas de prueba.'
     : 'Cargando tarifas y conexión con Apps Script…';
   invoiceForm.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+async function openBudgetSelector() {
+  budgetSelectorModal.classList.remove('hidden');
+  budgetSelectorSpinner.classList.remove('hidden');
+  budgetSelectorList.classList.add('hidden');
+  budgetSelectorList.replaceChildren();
+
+  if (budgetCache !== null) {
+    renderBudgetOptions(budgetCache);
+    return;
+  }
+
+  try {
+    const result = await postToAppsScript({ action: 'listBudgetsTest' });
+    if (!Array.isArray(result.data)) {
+      throw new Error('Apps Script devolvió una lista de presupuestos no válida.');
+    }
+    budgetCache = result.data;
+    renderBudgetOptions(budgetCache);
+  } catch (error) {
+    showBudgetSelectorError(`No se pudieron cargar los presupuestos: ${error.message}`);
+  }
+}
+
+function renderBudgetOptions(budgets) {
+  budgetSelectorSpinner.classList.add('hidden');
+  budgetSelectorList.classList.remove('hidden');
+  budgetSelectorList.replaceChildren();
+
+  if (!budgets.length) {
+    budgetSelectorList.textContent = 'Ez da PROBA aurrekonturik aurkitu.';
+    return;
+  }
+
+  budgets.forEach(budget => {
+    const item = budget && typeof budget === 'object' ? budget : {};
+    const details = item.datuak && typeof item.datuak === 'object' && !Array.isArray(item.datuak)
+      ? item.datuak
+      : null;
+    const importable = Boolean(
+      item.inportagarria &&
+      details &&
+      typeof item.id === 'string' &&
+      item.id
+    );
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'menu-button opcion-presupuesto-selector';
+
+    const title = document.createElement('span');
+    title.className = 'opcion-presupuesto-izenburua';
+    title.textContent = typeof item.name === 'string' ? item.name : 'Aurrekontua';
+    button.appendChild(title);
+
+    const summary = document.createElement('span');
+    summary.className = 'opcion-presupuesto-xehetasunak';
+    if (importable) {
+      const location = [details.herria, details.probintzia]
+        .filter(Boolean)
+        .join(', ') || 'Kokapena zehaztu gabe';
+      const date = details.hasieraData && details.amaieraData
+        ? `${details.hasieraData} – ${details.amaieraData}`
+        : details.hasieraData || details.amaieraData || 'Data zehaztu gabe';
+      const durationAndEquipment = [
+        details.iraupena ? `Iraupena: ${details.iraupena} ordu` : '',
+        details.ekipoa ? `Ekipoa: ${details.ekipoa}` : ''
+      ].filter(Boolean).join(' · ');
+      const extras = Array.isArray(details.gehigarriak) && details.gehigarriak.length
+        ? `Gehigarriak: ${details.gehigarriak.join(', ')}`
+        : 'Gehigarririk gabe';
+      summary.textContent = [
+        `${location} · ${date}`,
+        durationAndEquipment,
+        extras
+      ].filter(Boolean).join('\n');
+      button.addEventListener('click', () => loadBudgetForInvoice(item.id));
+    } else {
+      button.disabled = true;
+      button.classList.add('opcion-presupuesto-ez-erabilgarria');
+      summary.textContent = 'Ezin dira aurrekontu honetako datuak fakturara inportatu.';
+    }
+    button.appendChild(summary);
+    budgetSelectorList.appendChild(button);
+  });
+}
+
+function showBudgetSelectorError(message) {
+  budgetSelectorSpinner.classList.add('hidden');
+  budgetSelectorList.classList.remove('hidden');
+  budgetSelectorList.replaceChildren();
+  const error = document.createElement('p');
+  error.className = 'error';
+  error.textContent = message;
+  budgetSelectorList.appendChild(error);
+}
+
+async function loadBudgetForInvoice(budgetId) {
+  budgetSelectorModal.classList.add('hidden');
+  try {
+    const result = await postToAppsScript({
+      action: 'getBudgetTest',
+      data: { id: budgetId }
+    });
+    populateInvoiceFromBudget(result.data);
+    showSection('formFaktura');
+    invoiceStatus.textContent =
+      'Presupuesto importado. Completa los datos del cliente para generar la factura de prueba.';
+  } catch (error) {
+    budgetSelectorModal.classList.remove('hidden');
+    showBudgetSelectorError(`No se pudo importar el presupuesto: ${error.message}`);
+  }
+}
+
+function selectRadioValue(groupName, value) {
+  document.querySelectorAll(`input[name="${groupName}"]`).forEach(input => {
+    input.checked = input.value === String(value);
+  });
+}
+
+function dateForInput(value) {
+  if (typeof value !== 'string') return '';
+  const date = value.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+
+  const parts = date.split('/');
+  if (parts.length !== 3 || parts.some(part => !/^\d+$/.test(part))) return '';
+
+  const day = Number(parts[0]);
+  const month = Number(parts[1]);
+  const year = Number(parts[2]);
+  const parsedDate = new Date(year, month - 1, day);
+  if (parsedDate.getFullYear() !== year ||
+      parsedDate.getMonth() !== month - 1 ||
+      parsedDate.getDate() !== day) {
+    return '';
+  }
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function populateInvoiceFromBudget(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('Apps Script devolvió datos de presupuesto no válidos.');
+  }
+
+  invoiceForm.reset();
+  ['herria', 'probintzia'].forEach(field => {
+    document.getElementById(`faktura-${field}`).value = data[field] || '';
+  });
+  selectRadioValue('faktura-iraupena', data.iraupena || '');
+  selectRadioValue('faktura-ekipoa', data.ekipoa || '');
+  ['haizeak', 'afaria', 'sonExtra', 'fueraNavarra'].forEach(field => {
+    document.getElementById(`faktura-${field}`).checked = Boolean(data[field]);
+  });
+  document.getElementById('faktura-precioSon').value =
+    data.precioSon == null ? '' : String(data.precioSon);
+  document.getElementById('faktura-dataInicio').value = dateForInput(data.dataInicio);
+
+  const endDate = dateForInput(data.dataFin);
+  const endDateInput = document.getElementById('faktura-dataFin');
+  const endDateContainer = document.getElementById('container-faktura-dataFin');
+  endDateInput.value = endDate;
+  endDateInput.disabled = !endDate;
+  endDateContainer.classList.toggle('hidden', !endDate);
+
+  invoiceForm.dispatchEvent(new Event('input', { bubbles: true }));
+  invoiceForm.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
 function initializePricePreview(config, documentType) {
@@ -518,6 +700,7 @@ async function loadBudgetConfig() {
       documentApiReady = true;
       budgetSubmitButton.disabled = false;
       invoiceSubmitButton.disabled = false;
+      budgetSelectorButton.disabled = false;
       budgetStatus.textContent = 'Tarifas y API PROBA listas. Los documentos se guardarán en las carpetas de prueba.';
       invoiceStatus.textContent = 'Tarifas y API PROBA listas para generar facturas de prueba.';
     } catch (error) {
