@@ -65,7 +65,16 @@ body {
 
   /* Hacer checkboxes grandes estilo Google Forms */
   .checkbox-group input[type="checkbox"] {
-    display: none; /* ocultamos el checkbox original */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+    opacity: 0;
   }
 
   .checkbox-option {
@@ -581,7 +590,7 @@ body {
     flex: 1;
     width: 100%;
     border: none;
-    pointer-events: none;
+    pointer-events: auto;
   }
 
   .pdf-close {
@@ -832,5 +841,449 @@ body {
     background-color: #d93025;
   }
 
+  .selector-presupuesto-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+    width: 500px;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  #submenuFactura .field {
+    display: flex;
+    gap: 40px;
+  }
+
+  .pase-container-field {
+    padding: 30px;
+  }
+
+  :focus-visible {
+    outline: 3px solid #1a73e8;
+    outline-offset: 3px;
+  }
+
+  .checkbox-group input[type="checkbox"]:focus-visible + .checkbox-option::before {
+    outline: 3px solid #1a73e8;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 700px) {
+    body {
+      padding: 64px 0 24px;
+    }
+
+    .card {
+      width: 90vw;
+      max-width: 90vw;
+    }
+
+    h2 {
+      font-size: clamp(30px, 8vw, 48px);
+      line-height: 1.15;
+    }
+
+    .apartado {
+      padding: clamp(18px, 5vw, 32px);
+    }
+
+    label,
+    .secondary-text {
+      font-size: clamp(18px, 4.8vw, 25px);
+    }
+
+    .label-title {
+      margin-bottom: 18px;
+    }
+
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      min-height: 48px;
+      font-size: 18px;
+    }
+
+    button {
+      min-height: 48px;
+      padding: 14px 18px;
+      font-size: clamp(18px, 4.5vw, 24px);
+    }
+
+    .main-menu {
+      gap: clamp(12px, 2vh, 20px);
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .main-menu button {
+      width: 80vw;
+      max-width: 420px;
+      max-height: none;
+      min-height: clamp(72px, 12vh, 100px);
+      aspect-ratio: auto;
+      padding: 16px;
+      font-size: clamp(20px, 5vw, 28px);
+    }
+
+    #btnMenu {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      z-index: 20;
+      width: auto;
+      max-width: calc(100vw - 16px);
+      margin: 0;
+      padding: 8px 14px;
+      font-size: 18px;
+    }
+
+    .menu-button {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 0 12px;
+      padding: 14px 16px;
+      font-size: 20px;
+    }
+
+    #submenuFactura {
+      width: 90vw;
+      margin-bottom: 20px;
+    }
+
+    #submenuFactura .field {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      padding: 20px;
+    }
+
+    #submenuFactura button {
+      width: 100%;
+      min-height: 56px;
+      font-size: 20px;
+    }
+
+    .fechas-group {
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .fechas-group .fecha-item,
+    .fecha-item,
+    .fecha-item input,
+    .fechas-group input[type="date"] {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .flex-row-title {
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .pdf-toggle {
+      width: auto;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 18px;
+    }
+
+    .flex-row-option {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 10px;
+    }
+
+    .checkbox-option {
+      max-width: 100%;
+      font-size: 20px;
+      line-height: 1.4;
+    }
+
+    .checkbox-option-inner {
+      margin-bottom: 18px;
+    }
+
+    .radio-option {
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+    }
+
+    .radio-option input[type="radio"] {
+      flex: 0 0 36px;
+      width: 36px;
+      height: 36px;
+      margin: 0;
+    }
+
+    .radio-option-inner {
+      margin: 0;
+    }
+
+    .checkbox-with-input {
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+
+    .checkbox-with-input .sonExtraInput {
+      width: min(220px, 52vw);
+      min-height: 48px;
+      margin: 0 0 16px;
+    }
+
+    .money {
+      margin: 0 0 16px;
+    }
+
+    .price-preview {
+      padding: 20px;
+    }
+
+    .price-preview h3 {
+      font-size: 26px;
+    }
+
+    .price-preview-status,
+    .price-preview-breakdown dt,
+    .price-preview-breakdown dd {
+      font-size: 18px;
+    }
+
+    .price-preview-breakdown .price-preview-total dt,
+    .price-preview-breakdown .price-preview-total dd {
+      font-size: 21px;
+    }
+
+    .price-preview-breakdown > div:not(.price-preview-extras),
+    .price-preview-breakdown .price-preview-extras > div {
+      gap: 12px;
+    }
+
+    .toast {
+      top: 8px;
+      width: calc(100vw - 16px);
+      min-width: 0;
+      max-width: calc(100vw - 16px);
+      padding: 12px 14px;
+      font-size: 18px;
+    }
+
+    .toast-left {
+      min-width: 0;
+      gap: 10px;
+    }
+
+    .toast-close {
+      display: flex;
+      flex: 0 0 44px;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      min-height: 44px;
+      margin-left: 8px;
+      padding: 0;
+      font-size: 24px;
+    }
+
+    .selector-presupuesto-dialog {
+      box-sizing: border-box;
+      width: calc(100vw - 24px);
+      max-width: 500px;
+      max-height: calc(100dvh - 24px);
+      padding: 20px;
+      overscroll-behavior: contain;
+    }
+
+    #modalSeleccionPresupuesto h2 {
+      font-size: clamp(28px, 7vw, 36px);
+    }
+
+    .selector-presupuesto-info {
+      font-size: 16px;
+    }
+
+    #listaPresupuestos {
+      align-items: stretch;
+    }
+
+    .opcion-presupuesto-selector {
+      min-height: 56px;
+      margin: 0;
+      padding: 14px 16px;
+      font-size: 19px;
+    }
+
+    .opcion-presupuesto-izenburua {
+      font-size: 19px;
+      overflow-wrap: anywhere;
+    }
+
+    .opcion-presupuesto-xehetasunak {
+      font-size: 16px;
+      overflow-wrap: anywhere;
+    }
+
+    .cancel-menu-button {
+      width: 100%;
+      min-height: 48px;
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .pdf-modal-content {
+      width: calc(100vw - 16px);
+      height: calc(100dvh - 16px);
+      max-width: none;
+    }
+
+    .pdf-modal-content iframe {
+      min-height: 0;
+      pointer-events: auto;
+    }
+
+    .kontratua-item,
+    .faktura-item,
+    .presupuesto-item {
+      align-items: stretch;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      font-size: 18px;
+    }
+
+    .presupuesto-name,
+    .faktura-name,
+    .kontratua-name {
+      min-width: 0;
+      font-size: 19px;
+    }
+
+    .presupuesto-actions,
+    .faktura-actions,
+    .kontratua-actions {
+      align-self: flex-end;
+      gap: 8px;
+    }
+
+    .presupuesto-actions button,
+    .faktura-actions button,
+    .kontratua-actions button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      min-width: 48px;
+      min-height: 48px;
+      padding: 8px;
+    }
+
+    .button-icon {
+      width: 28px;
+      height: 28px;
+    }
+
+    .dokumentuakList {
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    .dokumentuakList h2 {
+      font-size: clamp(26px, 6vw, 36px);
+    }
+
+    .otros-item {
+      align-items: stretch;
+    }
+
+    .otros-item input,
+    .otros-item select {
+      flex-basis: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    .delete-button {
+      min-height: 48px;
+      padding: 12px 16px;
+      font-size: 18px;
+    }
+
+    .pases-field {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .pase-horario {
+      min-width: 0;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .pase-container-field {
+      min-width: 0;
+      padding: 12px !important;
+    }
+
+    .pase-titulo {
+      margin-bottom: 16px;
+      font-size: 22px;
+    }
+
+    .horario-row {
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 12px;
+    }
+
+    .time-field {
+      min-width: 120px;
+    }
+
+    .time-field label {
+      font-size: 18px;
+    }
+
+    .time-field input[type="time"] {
+      box-sizing: border-box;
+      min-height: 48px;
+      font-size: 18px;
+    }
+
+    .pase-button {
+      width: 44px;
+      min-height: 48px;
+      height: 48px;
+      padding: 0;
+      font-size: 20px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .checkbox-group input[type="checkbox"]:focus-visible + .checkbox-option::before {
+      outline-color: Highlight;
+    }
+  }
 
 </style>
