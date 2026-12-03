@@ -38,9 +38,16 @@
    * @param {Array<string|number>} balioak Eskuragarri dauden aukerak.
    * @param {string} taldeIzena Botoien name atributu komuna.
    * @param {string} [etiketarenAtzizkia=''] Aukera bakoitzaren etiketaren amaiera.
+   * @param {Object<string, string>} [etiketak={}] Balio bakoitzari dagokion etiketa ikusgarria.
    * @returns {void}
    */
-  function irratiAukerakMarraztu(edukiontzia, balioak, taldeIzena, etiketarenAtzizkia = '') {
+  function irratiAukerakMarraztu(
+    edukiontzia,
+    balioak,
+    taldeIzena,
+    etiketarenAtzizkia = '',
+    etiketak = {}
+  ) {
     edukiontzia.replaceChildren();
 
     balioak.forEach((balioa, indizea) => {
@@ -58,7 +65,7 @@
       const etiketa = document.createElement('label');
       etiketa.className = 'radio-option-inner';
       etiketa.htmlFor = elementuId;
-      etiketa.textContent = `${balioa}${etiketarenAtzizkia}`;
+      etiketa.textContent = `${etiketak[balioa] || balioa}${etiketarenAtzizkia}`;
 
       inguratzailea.append(sarrera, etiketa);
       edukiontzia.appendChild(inguratzailea);

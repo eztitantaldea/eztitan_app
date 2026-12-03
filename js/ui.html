@@ -63,6 +63,12 @@
   function ekipoAukerakMarraztu(ekipoak, atalarenAurrizkia) {
     const edukiontzia = $(`${atalarenAurrizkia}-listaEkipoak`);
     if (!edukiontzia) return;
-    irratiAukerakMarraztu(edukiontzia, ekipoak, `${atalarenAurrizkia}-ekipoa`);
+    irratiAukerakMarraztu(
+      edukiontzia,
+      ekipoak,
+      `${atalarenAurrizkia}-ekipoa`,
+      '',
+      INGURUNE_GLOBALA.ekipoIzenak
+    );
   }
 </script>

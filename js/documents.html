@@ -156,6 +156,13 @@ const DokumentuUI = (() => {
     botoia.className = 'pdf-action-button';
     botoia.type = 'button';
     botoia.dataset.action = ekintza;
+    const ekintzaEtiketak = {
+      view: 'Dokumentua ikusi',
+      download: 'Dokumentua deskargatu',
+      delete: 'Dokumentua ezabatu'
+    };
+    botoia.setAttribute('aria-label', ekintzaEtiketak[ekintza]);
+    botoia.title = ekintzaEtiketak[ekintza];
     botoia.innerHTML = `<svg class="button-icon" viewBox="0 0 24 24"><path d="${bidea}"/></svg>`;
     return botoia;
   }
@@ -169,7 +176,7 @@ const DokumentuUI = (() => {
    */
   function ezabatu(dokumentuMota, erregistroak, indizea) {
     const erregistroa = erregistroak[indizea];
-    if (!confirm(`${erregistroa.name} ezabatu?`)) return;
+    if (!confirm(`${erregistroa.name} dokumentua ezabatu?`)) return;
 
     const dokumentuIzena = `${dokumentuMota.charAt(0).toUpperCase()}${dokumentuMota.slice(1)}`;
     Jakinarazpena.erakutsi(`${dokumentuIzena} ezabatzen...`, 'loading');

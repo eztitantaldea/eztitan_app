@@ -13,10 +13,13 @@ const KONFIGURAZIOA = {
     },
     EKIPOA: {
       IZENBURUA: {
-        "8500": "Equipo 8500W",
-        "17000": "Equipo 17000W",
-        "25000": "Equipo 25000W",
-        "WITHOUT": "Sin equipo"
+        "Bodas": "Ezkontza",
+        "Estándar": "Estandarra",
+        "Sin Equipo": "Ekiporik gabe",
+        "8500": "8.500 W-eko ekipoa",
+        "17000": "17.000 W-eko ekipoa",
+        "25000": "25.000 W-eko ekipoa",
+        "WITHOUT": "Ekiporik gabe"
       },
       TAULA: {
         "Bodas": "Soinu eta Argi Ekipamendua\nEquipo de Sonido e Iluminación",

@@ -26,6 +26,7 @@ function doGet(e) {
     txantiloia.datuOrokorrak = {
       iraupenak: Object.keys(prezioKalkulagailua.tarifak.iraupenak),
       ekipoak: Object.keys(prezioKalkulagailua.tarifak.ekipoak),
+      ekipoIzenak: KONFIGURAZIOA.TESTUAK.EKIPOA.IZENBURUA,
       prezioDatuak: {
         tarifak: prezioKalkulagailua.tarifak,
         gehigarriak: KONFIGURAZIOA.GEHIGARRIAK,
