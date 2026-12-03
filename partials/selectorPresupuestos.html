@@ -2,17 +2,21 @@
 <div id="modalSeleccionPresupuesto" class="card hidden">
   <div class="field apartado" style="display: flex; flex-direction: column; gap: 20px; align-items: center; width: 500px; max-height: 80vh; overflow-y: auto;">
     
-    <h2>Selecciona un presupuesto</h2>
+    <h2>Aukeratu aurrekontua</h2>
 
-    <!-- Spinner mientras carga -->
+    <p class="selector-presupuesto-info">
+      Aurrekontutik herria, probintzia, data, iraupena, ekipoa eta hautatutako aukerak kopiatuko dira.
+      Bezeroaren datuak fakturan bete beharko dira.
+    </p>
+
+    <!-- Aurrekontuak kargatzen diren bitartean -->
     <div id="spinnerSeleccionPresupuesto" class="toast-spinner selector-presupuesto"></div>
 
-    <!-- Contenedor de botones de presupuestos -->
+    <!-- Aurrekontuen zerrenda -->
     <div id="listaPresupuestos"></div>
 
-    <!-- Botón cancelar -->
     <button id="cancelarSeleccionPresupuesto" class="menu-button cancel-menu-button" style="">
-      Cancelar
+      Utzi
     </button>
   </div>
 </div>

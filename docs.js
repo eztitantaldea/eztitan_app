@@ -312,8 +312,8 @@ function obtenerPresupuestos() {
 }
 
 /**
- * Faktura bat sortzeko eskuragarri dauden aurrekontuen PDFak zerrendatzen ditu.
- * @returns {Array<{id: string, name: string, url: string}>} Aurkitutako aurrekontuak.
+ * Faktura bat sortzeko aurrekontuak eta aurrekontutik inportatuko diren datuak zerrendatzen ditu.
+ * @returns {Array<Object>} Fitxategiaren identifikatzailea, izena eta ekitaldiaren laburpena.
  */
 function aurrekontuakLortu_() {
   const aurrekontuKarpetaId = '1Rx0DGKlmVo1DvKwxrqprNsj4U_hno0Yf';
@@ -323,10 +323,52 @@ function aurrekontuakLortu_() {
 
   while (pdfFitxategiak.hasNext()) {
     const fitxategia = pdfFitxategiak.next();
+    const aurrekontuId = fitxategia.getId();
+    const deskribapena = fitxategia.getDescription();
+    let jatorrizkoDatuak;
+
+    try {
+      jatorrizkoDatuak = JSON.parse(deskribapena || '');
+      if (!jatorrizkoDatuak || typeof jatorrizkoDatuak !== 'object') {
+        throw new Error('Aurrekontuak ez du inporta daitekeen daturik.');
+      }
+    } catch (errorea) {
+      Logger.log(`Ezin izan dira aurrekontuaren datuak irakurri (${aurrekontuId}): ${errorea.message}`);
+      aurrekontuak.push({
+        id: aurrekontuId,
+        name: fitxategia.getName(),
+        url: fitxategia.getUrl(),
+        inportagarria: false
+      });
+      continue;
+    }
+
+    const gehigarriak = [];
+    if (jatorrizkoDatuak.haizeak) {
+      gehigarriak.push(KONFIGURAZIOA.TESTUAK.GEHIGARRIAK.HAIZEAK.split('\n')[0]);
+    }
+    if (jatorrizkoDatuak.afaria) {
+      gehigarriak.push(KONFIGURAZIOA.TESTUAK.GEHIGARRIAK.AFARIA.split('\n')[0]);
+    }
+    if (jatorrizkoDatuak.sonExtra) {
+      gehigarriak.push(KONFIGURAZIOA.TESTUAK.GEHIGARRIAK.SON_EXTRA.split('\n')[0]);
+    }
+
     aurrekontuak.push({
-      id: fitxategia.getId(),
+      id: aurrekontuId,
       name: fitxategia.getName(),
-      url: fitxategia.getUrl()
+      url: fitxategia.getUrl(),
+      inportagarria: true,
+      datuak: {
+        herria: jatorrizkoDatuak.herria || '',
+        probintzia: jatorrizkoDatuak.probintzia || '',
+        hasieraData: jatorrizkoDatuak.dataInicio || '',
+        amaieraData: jatorrizkoDatuak.dataFin || '',
+        iraupena: jatorrizkoDatuak.iraupena || '',
+        ekipoa: KONFIGURAZIOA.TESTUAK.EKIPOA.IZENBURUA[jatorrizkoDatuak.ekipoa] ||
+          jatorrizkoDatuak.ekipoa || '',
+        gehigarriak
+      }
     });
   }
 

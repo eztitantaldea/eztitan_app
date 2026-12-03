@@ -5,6 +5,7 @@ const hutsetikHasiBotoia = $('btnDesdeCero');
 const aurrekontutikHasiBotoia = $('btnDesdePresupuesto');
 const fakturaAzpimenua = $('submenuFactura');
 const fakturaAmaieraDataEdukiontzia = $('container-faktura-dataFin');
+const fakturaAmaieraDataSarrera = $('faktura-dataFin');
 const aurrekontuaAukeratzekoLeihoa = $('modalSeleccionPresupuesto');
 const kargatzeBiratzailea = $('spinnerSeleccionPresupuesto');
 const aurrekontuZerrenda = $('listaPresupuestos');
@@ -38,7 +39,7 @@ function fakturaInprimakiaPrestatu() {
     .forEach(elementuId => $(elementuId).classList.add('hidden'));
   fakturaAzpimenua.classList.add('hidden');
   fakturaAmaieraDataEdukiontzia.classList.add('hidden');
-  fakturaAmaieraDataEdukiontzia.disabled = true;
+  fakturaAmaieraDataSarrera.disabled = true;
   fakturaAtala.classList.remove('hidden');
   fakturaInprimakiaGarbitu();
 }
@@ -68,7 +69,7 @@ function aurrekontuAukeraketaErakutsi() {
       aurrekontuZerrenda.classList.remove('hidden');
       const erroreMezua = document.createElement('div');
       erroreMezua.style.color = 'red';
-      erroreMezua.textContent = `Error al cargar presupuestos: ${errorea.message || errorea}`;
+      erroreMezua.textContent = `Aurrekontuak kargatzean errorea: ${errorea.message || errorea}`;
       aurrekontuZerrenda.appendChild(erroreMezua);
     })
     .obtenerPresupuestos();
@@ -76,7 +77,7 @@ function aurrekontuAukeraketaErakutsi() {
 
 /**
  * Aurrekontuak marraztu eta zerrenda hutsik dagoenean horren berri ematen du.
- * @param {Array<{id: string, name: string}>} aurrekontuak Eskuragarri dauden aurrekontuak.
+ * @param {Array<Object>} aurrekontuak Aurrekontuak eta inportatzeko ekitaldi-datuak.
  * @returns {void}
  */
 function aurrekontuZerrendaMarraztu(aurrekontuak) {
@@ -88,20 +89,56 @@ function aurrekontuZerrendaMarraztu(aurrekontuak) {
     const egoeraMezua = document.createElement('div');
     egoeraMezua.style.fontSize = '18px';
     egoeraMezua.style.color = '#555';
-    egoeraMezua.textContent = 'No se encontraron presupuestos.';
+    egoeraMezua.textContent = 'Ez da aurrekonturik aurkitu.';
     aurrekontuZerrenda.appendChild(egoeraMezua);
     return;
   }
 
   aurrekontuak.forEach(aurrekontua => {
-    const hautatzekoBotoia = document.createElement('button');
-    hautatzekoBotoia.textContent = aurrekontua.name;
-    hautatzekoBotoia.className = 'menu-button opcion-presupuesto-selector';
-    hautatzekoBotoia.addEventListener('click', () => {
-      aurrekontuaAukeratzekoLeihoa.classList.add('hidden');
-      aurrekontuDatuakKargatu(aurrekontua.id);
-    });
-    aurrekontuZerrenda.appendChild(hautatzekoBotoia);
+    const aurrekontuTxartela = document.createElement('button');
+    aurrekontuTxartela.className = 'menu-button opcion-presupuesto-selector';
+
+    const izenburua = document.createElement('span');
+    izenburua.className = 'opcion-presupuesto-izenburua';
+    izenburua.textContent = aurrekontua.name;
+    aurrekontuTxartela.appendChild(izenburua);
+
+    const xehetasunak = document.createElement('span');
+    xehetasunak.className = 'opcion-presupuesto-xehetasunak';
+    if (aurrekontua.inportagarria && aurrekontua.datuak) {
+      const { herria, probintzia, hasieraData, amaieraData, iraupena, ekipoa, gehigarriak } =
+        aurrekontua.datuak;
+      const kokapena = [herria, probintzia].filter(Boolean).join(', ') || 'Kokapena zehaztu gabe';
+      const data = hasieraData && amaieraData
+        ? `${hasieraData} – ${amaieraData}`
+        : hasieraData || amaieraData || 'Data zehaztu gabe';
+      const iraupenaEtaEkipoa = [
+        iraupena ? `Iraupena: ${iraupena} ordu` : '',
+        ekipoa ? `Ekipoa: ${ekipoa}` : ''
+      ].filter(Boolean).join(' · ');
+      const gehigarrienLaburpena = gehigarriak && gehigarriak.length
+        ? `Gehigarriak: ${gehigarriak.join(', ')}`
+        : 'Gehigarririk gabe';
+
+      xehetasunak.textContent = [
+        `${kokapena} · ${data}`,
+        iraupenaEtaEkipoa,
+        gehigarrienLaburpena
+      ].filter(Boolean).join('\n');
+    } else {
+      aurrekontuTxartela.disabled = true;
+      aurrekontuTxartela.classList.add('opcion-presupuesto-ez-erabilgarria');
+      xehetasunak.textContent = 'Ezin dira aurrekontu honetako datuak fakturara inportatu.';
+    }
+    aurrekontuTxartela.appendChild(xehetasunak);
+
+    if (aurrekontua.inportagarria && aurrekontua.datuak) {
+      aurrekontuTxartela.addEventListener('click', () => {
+        aurrekontuaAukeratzekoLeihoa.classList.add('hidden');
+        aurrekontuDatuakKargatu(aurrekontua.id);
+      });
+    }
+    aurrekontuZerrenda.appendChild(aurrekontuTxartela);
   });
 }
 
@@ -128,7 +165,7 @@ function aurrekontuDatuakKargatu(aurrekontuId) {
  * @returns {void}
  */
 function fakturaInprimakiaGarbitu() {
-  ['bezeroa', 'ifk', 'helbidea', 'herria', 'probintzia', 'dataInicio', 'precioSon']
+  ['bezeroa', 'ifk', 'helbidea', 'herria', 'probintzia', 'dataInicio', 'dataFin', 'precioSon']
     .forEach(eremuIzena => $(`faktura-${eremuIzena}`).value = '');
 
   document.querySelectorAll(
@@ -137,6 +174,8 @@ function fakturaInprimakiaGarbitu() {
 
   ['haizeak', 'afaria', 'sonExtra', 'fueraNavarra']
     .forEach(eremuIzena => $(`faktura-${eremuIzena}`).checked = false);
+  fakturaAmaieraDataEdukiontzia.classList.add('hidden');
+  fakturaAmaieraDataSarrera.disabled = true;
   PrezioAurrebista.eguneratu('faktura');
 }
 
@@ -164,9 +203,10 @@ function aurrekontuarekinBete(aurrekontuDatuak) {
   if (aurrekontuDatuak.precioSon != null && aurrekontuDatuak.precioSon !== '') {
     $('faktura-precioSon').value = aurrekontuDatuak.precioSon;
   }
-  if (!aurrekontuDatuak.dataFin) {
-    $('faktura-dataInicio').value = dataISOraBihurtu(aurrekontuDatuak.dataInicio);
-  }
+  $('faktura-dataInicio').value = dataISOraBihurtu(aurrekontuDatuak.dataInicio);
+  fakturaAmaieraDataSarrera.value = dataISOraBihurtu(aurrekontuDatuak.dataFin);
+  fakturaAmaieraDataSarrera.disabled = !aurrekontuDatuak.dataFin;
+  fakturaAmaieraDataEdukiontzia.classList.toggle('hidden', !aurrekontuDatuak.dataFin);
   PrezioAurrebista.eguneratu('faktura');
 }
 
