@@ -1,6 +1,90 @@
 /**
  * Google Docs txantiloiak bete, PDFak sortu eta Driveko karpetak kudeatu.
  */
+const DOKUMENTUKO_GEHIGARRI_KOPURU_MAXIMOA = 3;
+const HIRUHILEKO_KARPETA_IZENAK = {
+  1: '1er trimestre',
+  2: '2o trimestre',
+  3: '3er trimestre',
+  4: '4o trimestre'
+};
+
+/**
+ * Dokumentu motaren karpeta eta txantiloia aukeratzen ditu.
+ * @param {Object} inguruneKonfigurazioa Ingurune aktiboko karpeta eta txantiloien konfigurazioa.
+ * @param {Object} datuak Dokumentua sortzeko datu normalizatuak.
+ * @param {string} dokumentuMota Dokumentu mota.
+ * @returns {{mota: string, karpetaId: string, txantiloiId: string}} Sortzeko konfigurazioa.
+ */
+function dokumentuEzarpenakLortu_(inguruneKonfigurazioa, datuak, dokumentuMota) {
+  const mota = typeof dokumentuMota === 'string'
+    ? dokumentuMota.trim().toLowerCase()
+    : '';
+  let karpetaId;
+  let txantiloiId;
+
+  switch (mota) {
+    case 'aurrekontua':
+      karpetaId = inguruneKonfigurazioa.KARPETA_ID.AURREKONTUA;
+      txantiloiId = inguruneKonfigurazioa.TXANTILOIA_ID.AURREKONTUA[datuak.ekipoa.mota];
+      break;
+    case 'faktura':
+      karpetaId = inguruneKonfigurazioa.KARPETA_ID.FAKTURA;
+      txantiloiId = inguruneKonfigurazioa.TXANTILOIA_ID.FAKTURA;
+      break;
+    case 'kontratua':
+      karpetaId = inguruneKonfigurazioa.KARPETA_ID.KONTRATUA;
+      txantiloiId = inguruneKonfigurazioa.TXANTILOIA_ID.KONTRATUA;
+      break;
+    default:
+      throw new Error(`Dokumentu mota ezezaguna: ${dokumentuMota}`);
+  }
+
+  if (!karpetaId) {
+    throw new Error(`Ez dago ${mota} dokumentuak gordetzeko karpetarik.`);
+  }
+  if (!txantiloiId) {
+    throw new Error(`Ez dago ${mota} motarako txantiloirik.`);
+  }
+
+  return { mota, karpetaId, txantiloiId };
+}
+
+/**
+ * Dokumentu-txantiloian ordezkatuko diren markatzaileak osatzen ditu.
+ * @param {Object} datuak Dokumentuaren datu normalizatuak.
+ * @param {Object} prezioEmaitzak Prezioen banakapena.
+ * @returns {Object<string, string|number>} Markatzaileen eta balioen mapa.
+ */
+function dokumentuMarkatzaileakPrestatu_(datuak, prezioEmaitzak) {
+  const ordezkapenTaula = {
+    '{{HERRIA}}': datuak.herria,
+    '{{PROBINTZIA}}': datuak.probintzia,
+    '{{EGUNA}}': datuak.data.eguna,
+    '{{HILABETEA}}': datuak.data.hilabetea,
+    '{{MES}}': datuak.data.hilabeteaGaztelaniaz,
+    '{{URTEA}}': datuak.data.urtea,
+    '{{ORDUAK}}': datuak.iraupena,
+    '{{EKIPOA}}': KONFIGURAZIOA.TESTUAK.EKIPOA.TAULA[datuak.ekipoa.mota],
+    '{{EKIPO_PREZIOA}}': Tresnak.euroakFormateatu(datuak.ekipoa.prezioa),
+    '{{IRAUPEN_PREZIOA}}': Tresnak.euroakFormateatu(prezioEmaitzak.iraupenarenPrezioa),
+    '{{SUBTOTALA}}': Tresnak.euroakFormateatu(prezioEmaitzak.subtotala),
+    '{{IVA}}': Tresnak.euroakFormateatu(prezioEmaitzak.bez),
+    '{{TOTALA}}': Tresnak.euroakFormateatu(prezioEmaitzak.totala)
+  };
+  const gehigarriak = datuak.gehigarriak || [];
+
+  for (let indizea = 0; indizea < DOKUMENTUKO_GEHIGARRI_KOPURU_MAXIMOA; indizea++) {
+    const gehigarria = gehigarriak[indizea] || {};
+    const zenbakia = indizea + 1;
+    ordezkapenTaula[`{{GEHIGARRI_${zenbakia}}}`] = gehigarria.testua || '';
+    ordezkapenTaula[`{{G_PREZIO_${zenbakia}}}`] =
+      gehigarria.prezioa == null ? '' : Tresnak.euroakFormateatu(gehigarria.prezioa);
+  }
+
+  return ordezkapenTaula;
+}
+
 const DokumentuSortzailea = {
   /**
    * Dokumentuaren txantiloia bete, PDFa gorde eta haren estekak itzultzen ditu.
@@ -12,96 +96,87 @@ const DokumentuSortzailea = {
    * @returns {{id: string, name: string, viewUrl: string, downloadUrl: string}} Sortutako PDFaren datuak.
    */
   dokumentuaSortu(inguruneKonfigurazioa, datuak, prezioEmaitzak, jatorrizkoDatuak, dokumentuMota) {
-    const dokumentuMotaTxikia = dokumentuMota.toLowerCase();
-    let karpetaId;
-    let txantiloiId;
-
-    switch (dokumentuMotaTxikia) {
-      case 'aurrekontua':
-        karpetaId = inguruneKonfigurazioa.KARPETA_ID.AURREKONTUA;
-        txantiloiId = inguruneKonfigurazioa.TXANTILOIA_ID.AURREKONTUA[datuak.ekipoa.mota];
-        break;
-      case 'faktura':
-        karpetaId = inguruneKonfigurazioa.KARPETA_ID.FAKTURA;
-        txantiloiId = inguruneKonfigurazioa.TXANTILOIA_ID.FAKTURA;
-        break;
-      case 'kontratua':
-        karpetaId = inguruneKonfigurazioa.KARPETA_ID.KONTRATUA;
-        txantiloiId = inguruneKonfigurazioa.TXANTILOIA_ID.KONTRATUA;
-        break;
-      default:
-        throw new Error(`Dokumentu mota ezezaguna: ${dokumentuMota}`);
-    }
-
-    if (!txantiloiId) throw new Error(`Ez dago ${dokumentuMota} motarako txantiloirik.`);
-
-    let karpeta = DriveApp.getFolderById(karpetaId);
-    const ordezkapenTaula = {
-      '{{HERRIA}}': datuak.herria,
-      '{{PROBINTZIA}}': datuak.probintzia,
-      '{{EGUNA}}': datuak.data.eguna,
-      '{{HILABETEA}}': datuak.data.hilabetea,
-      '{{MES}}': datuak.data.hilabeteaGaztelaniaz,
-      '{{URTEA}}': datuak.data.urtea,
-      '{{ORDUAK}}': datuak.iraupena,
-      '{{EKIPOA}}': KONFIGURAZIOA.TESTUAK.EKIPOA.TAULA[datuak.ekipoa.mota],
-      '{{EKIPO_PREZIOA}}': Tresnak.euroakFormateatu(datuak.ekipoa.prezioa),
-      '{{IRAUPEN_PREZIOA}}': Tresnak.euroakFormateatu(prezioEmaitzak.iraupenarenPrezioa),
-      '{{SUBTOTALA}}': Tresnak.euroakFormateatu(prezioEmaitzak.subtotala),
-      '{{IVA}}': Tresnak.euroakFormateatu(prezioEmaitzak.bez),
-      '{{TOTALA}}': Tresnak.euroakFormateatu(prezioEmaitzak.totala)
-    };
-
-    const GEHIENEZKO_GEHIGARRIAK = 3;
-    for (let gehigarriIndizea = 0; gehigarriIndizea < GEHIENEZKO_GEHIGARRIAK; gehigarriIndizea++) {
-      const gehigarria = datuak.gehigarriak[gehigarriIndizea] || {};
-      ordezkapenTaula[`{{GEHIGARRI_${gehigarriIndizea + 1}}}`] = gehigarria.testua || '';
-      ordezkapenTaula[`{{G_PREZIO_${gehigarriIndizea + 1}}}`] =
-        gehigarria.prezioa != null ? Tresnak.euroakFormateatu(gehigarria.prezioa) : '';
-    }
-
+    const { mota, karpetaId, txantiloiId } = dokumentuEzarpenakLortu_(
+      inguruneKonfigurazioa,
+      datuak,
+      dokumentuMota
+    );
+    const karpetaNagusia = DriveApp.getFolderById(karpetaId);
+    const ordezkapenTaula = dokumentuMarkatzaileakPrestatu_(datuak, prezioEmaitzak);
+    const fakturaBlokeoa = mota === 'faktura' ? LockService.getScriptLock() : null;
     let azkenIzena;
     let deskribapenDatuak = {};
-    if (dokumentuMotaTxikia === 'aurrekontua') {
-      ({ deskribapenDatuak, azkenIzena, karpeta } =
-        this.aurrekontuaPrestatu(datuak, jatorrizkoDatuak, karpetaId));
-    } else if (dokumentuMotaTxikia === 'faktura') {
-      ({ azkenIzena, karpeta } = this.fakturaPrestatu(jatorrizkoDatuak, ordezkapenTaula, karpetaId));
-    } else {
-      azkenIzena = this.kontratuaPrestatu(ordezkapenTaula, jatorrizkoDatuak, datuak);
+    let helmugaKarpeta = karpetaNagusia;
+
+    if (fakturaBlokeoa) fakturaBlokeoa.waitLock(30000);
+    try {
+      switch (mota) {
+        case 'aurrekontua': {
+          const prestaketa = this.aurrekontuaPrestatu(
+            datuak,
+            jatorrizkoDatuak,
+            karpetaNagusia
+          );
+          ({ deskribapenDatuak, azkenIzena, karpeta: helmugaKarpeta } = prestaketa);
+          break;
+        }
+        case 'faktura': {
+          const prestaketa = this.fakturaPrestatu(
+            jatorrizkoDatuak,
+            ordezkapenTaula,
+            karpetaNagusia
+          );
+          ({ azkenIzena, karpeta: helmugaKarpeta } = prestaketa);
+          break;
+        }
+        case 'kontratua':
+          azkenIzena = this.kontratuaPrestatu(
+            ordezkapenTaula,
+            jatorrizkoDatuak,
+            datuak
+          );
+          break;
+      }
+
+      const dokumentuKopia = DriveApp.getFileById(txantiloiId)
+        .makeCopy(azkenIzena, helmugaKarpeta);
+      const dokumentuFitxategia = DocumentApp.openById(dokumentuKopia.getId());
+      const dokumentuGorputza = dokumentuFitxategia.getBody();
+      Object.entries(ordezkapenTaula).forEach(([markatzailea, balioa]) => {
+        dokumentuGorputza.replaceText(
+          markatzailea,
+          balioa == null ? '' : String(balioa)
+        );
+      });
+      dokumentuFitxategia.saveAndClose();
+
+      const pdfFitxategia = helmugaKarpeta
+        .createFile(dokumentuKopia.getAs(MimeType.PDF))
+        .setName(`${azkenIzena}.pdf`);
+      pdfFitxategia.setDescription(JSON.stringify(deskribapenDatuak));
+      const pdfId = pdfFitxategia.getId();
+
+      if (!datuak.wordDokumentuaGorde) dokumentuKopia.setTrashed(true);
+
+      return {
+        id: pdfId,
+        name: azkenIzena,
+        viewUrl: `https://drive.google.com/file/d/${pdfId}/preview`,
+        downloadUrl: `https://drive.google.com/uc?export=download&id=${pdfId}`
+      };
+    } finally {
+      if (fakturaBlokeoa) fakturaBlokeoa.releaseLock();
     }
-
-    const kopia = DriveApp.getFileById(txantiloiId).makeCopy(azkenIzena, karpeta);
-    const dokumentuFitxategia = DocumentApp.openById(kopia.getId());
-    const dokumentuGorputza = dokumentuFitxategia.getBody();
-    Object.entries(ordezkapenTaula).forEach(([gakoa, balioa]) => {
-      dokumentuGorputza.replaceText(gakoa, balioa || '');
-    });
-    dokumentuFitxategia.saveAndClose();
-
-    const pdfFitxategia = karpeta
-      .createFile(kopia.getAs(MimeType.PDF))
-      .setName(`${azkenIzena}.pdf`);
-    pdfFitxategia.setDescription(JSON.stringify(deskribapenDatuak));
-
-    if (!datuak.wordDokumentuaGorde) kopia.setTrashed(true);
-
-    return {
-      id: pdfFitxategia.getId(),
-      name: azkenIzena,
-      viewUrl: `https://drive.google.com/file/d/${pdfFitxategia.getId()}/preview`,
-      downloadUrl: `https://drive.google.com/uc?export=download&id=${pdfFitxategia.getId()}`
-    };
   },
 
   /**
    * Aurrekontuaren izena, artxibo-karpeta eta gordetzeko metadatuak prestatzen ditu.
    * @param {Object} datuak Aurrekontu normalizatua.
    * @param {Object} jatorrizkoDatuak Driveko deskribapenean gordetzeko datuak.
-   * @param {string} karpetaId Aurrekontuen karpeta nagusiaren identifikatzailea.
+   * @param {Object} karpetaNagusia Aurrekontuen karpeta nagusia.
    * @returns {{deskribapenDatuak: Object, azkenIzena: string, karpeta: Object}} Sortzeko datuak.
    */
-  aurrekontuaPrestatu(datuak, jatorrizkoDatuak, karpetaId) {
+  aurrekontuaPrestatu(datuak, jatorrizkoDatuak, karpetaNagusia) {
     let azkenIzena = datuak.dokumentuIzena;
     if (datuak.iraupenaIzenburuan) azkenIzena += ` - ${datuak.iraupena}h`;
     if (datuak.ekipoaIzenburuan) {
@@ -110,9 +185,8 @@ const DokumentuSortzailea = {
     if (datuak.haizeakIzenburuan) azkenIzena += ' - Haizeak';
 
     const igorpenKarpeta = igorpenKarpetaEskuratuEdoSortu_(
-      karpetaId,
-      datuak.data.urtea,
-      ''
+      karpetaNagusia,
+      datuak.data.urtea
     );
     const deskribapenDatuak = { ...jatorrizkoDatuak };
 
@@ -128,18 +202,18 @@ const DokumentuSortzailea = {
    * Fakturaren zenbakia eta bezeroaren datuak txantiloi-markatzaileetan jartzen ditu.
    * @param {Object} jatorrizkoDatuak Bezeroaren eta ekitaldiaren datuak.
    * @param {Object} ordezkapenTaula Beteko diren txantiloi-markatzaileak.
-   * @param {string} karpetaId Fakturen karpeta nagusiaren identifikatzailea.
+   * @param {Object} karpetaNagusia Fakturen karpeta nagusia.
    * @returns {{azkenIzena: string, karpeta: Object}} Fakturaren izena eta helmuga.
    */
-  fakturaPrestatu(jatorrizkoDatuak, ordezkapenTaula, karpetaId) {
+  fakturaPrestatu(jatorrizkoDatuak, ordezkapenTaula, karpetaNagusia) {
     const gaur = new Date();
     const eguna = String(gaur.getDate()).padStart(2, '0');
     const hilabeteZenbakia = String(gaur.getMonth() + 1).padStart(2, '0');
     const urtea = gaur.getFullYear();
-    const fakturaZenbakia = hurrengoFakturaZenbakiaLortu_(karpetaId);
+    const fakturaZenbakia = hurrengoFakturaZenbakiaLortu_(karpetaNagusia);
     const { urtea: karpetaUrtea, hiruhilekoa } = urteaEtaHiruhilekoaLortu_(gaur);
     const igorpenKarpeta = igorpenKarpetaEskuratuEdoSortu_(
-      karpetaId,
+      karpetaNagusia,
       karpetaUrtea,
       hiruhilekoa
     );
@@ -193,25 +267,22 @@ const DokumentuSortzailea = {
 
 /**
  * Urteko eta, behar denean, hiruhilekoko "Emitidos" karpeta eskuratu edo sortzen du.
- * @param {string} karpetaId Karpeta nagusiaren identifikatzailea.
+ * @param {Object} karpetaNagusia Karpeta nagusia.
  * @param {string|number} urtea Urteko karpetaren izena.
  * @param {number|string} hiruhilekoa Hiruhilekoa; hutsik bada, urteko karpeta itzultzen du.
  * @returns {Object} Driveko helburuko karpeta.
  */
-function igorpenKarpetaEskuratuEdoSortu_(karpetaId, urtea, hiruhilekoa) {
-  const erroKarpeta = DriveApp.getFolderById(karpetaId);
-  const hiruhilekoIzenak = {
-    1: '1er trimestre',
-    2: '2o trimestre',
-    3: '3er trimestre',
-    4: '4o trimestre'
-  };
-
-  let igorpenKarpeta = azpikarpetaEskuratuEdoSortu_(erroKarpeta, String(urtea));
+function igorpenKarpetaEskuratuEdoSortu_(karpetaNagusia, urtea, hiruhilekoa) {
+  let igorpenKarpeta = azpikarpetaEskuratuEdoSortu_(karpetaNagusia, String(urtea));
   if (hiruhilekoa) {
+    const hiruhilekoKarpetaIzena = HIRUHILEKO_KARPETA_IZENAK[hiruhilekoa];
+    if (!hiruhilekoKarpetaIzena) {
+      throw new Error(`Hiruhileko baliogabea: ${hiruhilekoa}`);
+    }
+
     igorpenKarpeta = azpikarpetaEskuratuEdoSortu_(
       igorpenKarpeta,
-      hiruhilekoIzenak[hiruhilekoa]
+      hiruhilekoKarpetaIzena
     );
     igorpenKarpeta = azpikarpetaEskuratuEdoSortu_(igorpenKarpeta, 'Emitidos');
   }
@@ -248,9 +319,8 @@ function urteaEtaHiruhilekoaLortu_(data = new Date()) {
  * @returns {number|null} Aurkitutako zenbakia edo null bat ez badator.
  */
 function fakturaZenbakiaAtera_(fitxategiIzena) {
-  const aurkikuntza = fitxategiIzena.match(/^(\d{1,6})\s+/) ||
-    fitxategiIzena.match(/^(\d{1,6})\./);
-  return aurkikuntza ? parseInt(aurkikuntza[1], 10) : null;
+  const aurkikuntza = /^(\d{1,6})(?:\s+|\.)/.exec(fitxategiIzena);
+  return aurkikuntza ? Number(aurkikuntza[1]) : null;
 }
 
 /**
@@ -260,17 +330,17 @@ function fakturaZenbakiaAtera_(fitxategiIzena) {
  */
 function azkenFakturaZenbakiaAurkitu_(erroKarpeta) {
   let zenbakiHandiena = 0;
-  const urteKarpeta = erroKarpeta.getFolders();
+  const urtekoKarpetak = erroKarpeta.getFolders();
 
-  while (urteKarpeta.hasNext()) {
-    const hiruhilekoKarpeta = urteKarpeta.next().getFolders();
-    while (hiruhilekoKarpeta.hasNext()) {
-      const azpikategoriak = hiruhilekoKarpeta.next().getFolders();
-      while (azpikategoriak.hasNext()) {
-        const azpikategoria = azpikategoriak.next();
-        if (azpikategoria.getName() !== 'Emitidos') continue;
+  while (urtekoKarpetak.hasNext()) {
+    const hiruhilekokoKarpetak = urtekoKarpetak.next().getFolders();
+    while (hiruhilekokoKarpetak.hasNext()) {
+      const igorpenKarpetak = hiruhilekokoKarpetak.next().getFolders();
+      while (igorpenKarpetak.hasNext()) {
+        const igorpenKarpeta = igorpenKarpetak.next();
+        if (igorpenKarpeta.getName() !== 'Emitidos') continue;
 
-        const fitxategiak = azpikategoria.getFiles();
+        const fitxategiak = igorpenKarpeta.getFiles();
         while (fitxategiak.hasNext()) {
           const zenbakia = fakturaZenbakiaAtera_(fitxategiak.next().getName());
           if (zenbakia && zenbakia > zenbakiHandiena) zenbakiHandiena = zenbakia;
@@ -284,12 +354,11 @@ function azkenFakturaZenbakiaAurkitu_(erroKarpeta) {
 
 /**
  * Hurrengo faktura-zenbakia sei digituko kate gisa sortzen du.
- * @param {string} karpetaId Fakturen karpeta nagusiaren identifikatzailea.
+ * @param {Object} karpetaNagusia Fakturen karpeta nagusia.
  * @returns {string} Zeroz betetako hurrengo faktura-zenbakia.
  */
-function hurrengoFakturaZenbakiaLortu_(karpetaId) {
-  const erroKarpeta = DriveApp.getFolderById(karpetaId);
-  return String(azkenFakturaZenbakiaAurkitu_(erroKarpeta) + 1).padStart(6, '0');
+function hurrengoFakturaZenbakiaLortu_(karpetaNagusia) {
+  return String(azkenFakturaZenbakiaAurkitu_(karpetaNagusia) + 1).padStart(6, '0');
 }
 
 /** Publiko den Apps Script amaiera-puntua: fitxategia Driveko paperontzira bidaltzen du. */
@@ -322,57 +391,66 @@ function aurrekontuakLortu_() {
   const aurrekontuak = [];
 
   while (pdfFitxategiak.hasNext()) {
-    const fitxategia = pdfFitxategiak.next();
-    const aurrekontuId = fitxategia.getId();
-    const deskribapena = fitxategia.getDescription();
-    let jatorrizkoDatuak;
-
-    try {
-      jatorrizkoDatuak = JSON.parse(deskribapena || '');
-      if (!jatorrizkoDatuak || typeof jatorrizkoDatuak !== 'object') {
-        throw new Error('Aurrekontuak ez du inporta daitekeen daturik.');
-      }
-    } catch (errorea) {
-      Logger.log(`Ezin izan dira aurrekontuaren datuak irakurri (${aurrekontuId}): ${errorea.message}`);
-      aurrekontuak.push({
-        id: aurrekontuId,
-        name: fitxategia.getName(),
-        url: fitxategia.getUrl(),
-        inportagarria: false
-      });
-      continue;
-    }
-
-    const gehigarriak = [];
-    if (jatorrizkoDatuak.haizeak) {
-      gehigarriak.push(KONFIGURAZIOA.TESTUAK.GEHIGARRIAK.HAIZEAK.split('\n')[0]);
-    }
-    if (jatorrizkoDatuak.afaria) {
-      gehigarriak.push(KONFIGURAZIOA.TESTUAK.GEHIGARRIAK.AFARIA.split('\n')[0]);
-    }
-    if (jatorrizkoDatuak.sonExtra) {
-      gehigarriak.push(KONFIGURAZIOA.TESTUAK.GEHIGARRIAK.SON_EXTRA.split('\n')[0]);
-    }
-
-    aurrekontuak.push({
-      id: aurrekontuId,
-      name: fitxategia.getName(),
-      url: fitxategia.getUrl(),
-      inportagarria: true,
-      datuak: {
-        herria: jatorrizkoDatuak.herria || '',
-        probintzia: jatorrizkoDatuak.probintzia || '',
-        hasieraData: jatorrizkoDatuak.dataInicio || '',
-        amaieraData: jatorrizkoDatuak.dataFin || '',
-        iraupena: jatorrizkoDatuak.iraupena || '',
-        ekipoa: KONFIGURAZIOA.TESTUAK.EKIPOA.IZENBURUA[jatorrizkoDatuak.ekipoa] ||
-          jatorrizkoDatuak.ekipoa || '',
-        gehigarriak
-      }
-    });
+    aurrekontuak.push(aurrekontuFitxategiaLaburtu_(pdfFitxategiak.next()));
   }
 
   return aurrekontuak;
+}
+
+/**
+ * Aurrekontu-fitxategi baten inportazio-laburpena prestatzen du.
+ * @param {Object} fitxategia Driveko aurrekontu PDFa.
+ * @returns {Object} Fitxategiaren metadatuak eta inporta daitekeen datu-laburpena.
+ */
+function aurrekontuFitxategiaLaburtu_(fitxategia) {
+  const aurrekontuId = fitxategia.getId();
+  const oinarrizkoDatuak = {
+    id: aurrekontuId,
+    name: fitxategia.getName(),
+    url: fitxategia.getUrl()
+  };
+  const deskribapena = fitxategia.getDescription();
+  let jatorrizkoDatuak;
+
+  try {
+    jatorrizkoDatuak = JSON.parse(deskribapena || '');
+    if (!jatorrizkoDatuak ||
+        typeof jatorrizkoDatuak !== 'object' ||
+        Array.isArray(jatorrizkoDatuak)) {
+      throw new Error('Aurrekontuak ez du inporta daitekeen daturik.');
+    }
+  } catch (errorea) {
+    Logger.log(
+      `Ezin izan dira aurrekontuaren datuak irakurri (${aurrekontuId}): ${errorea.message}`
+    );
+    return { ...oinarrizkoDatuak, inportagarria: false };
+  }
+
+  const gehigarriak = [];
+  if (jatorrizkoDatuak.haizeak) {
+    gehigarriak.push(KONFIGURAZIOA.TESTUAK.GEHIGARRIAK.HAIZEAK.split('\n')[0]);
+  }
+  if (jatorrizkoDatuak.afaria) {
+    gehigarriak.push(KONFIGURAZIOA.TESTUAK.GEHIGARRIAK.AFARIA.split('\n')[0]);
+  }
+  if (jatorrizkoDatuak.sonExtra) {
+    gehigarriak.push(KONFIGURAZIOA.TESTUAK.GEHIGARRIAK.SON_EXTRA.split('\n')[0]);
+  }
+
+  return {
+    ...oinarrizkoDatuak,
+    inportagarria: true,
+    datuak: {
+      herria: jatorrizkoDatuak.herria || '',
+      probintzia: jatorrizkoDatuak.probintzia || '',
+      hasieraData: jatorrizkoDatuak.dataInicio || '',
+      amaieraData: jatorrizkoDatuak.dataFin || '',
+      iraupena: jatorrizkoDatuak.iraupena || '',
+      ekipoa: KONFIGURAZIOA.TESTUAK.EKIPOA.IZENBURUA[jatorrizkoDatuak.ekipoa] ||
+        jatorrizkoDatuak.ekipoa || '',
+      gehigarriak
+    }
+  };
 }
 
 /** Publiko den Apps Script amaiera-puntua: aurrekontu baten datu gordinak irakurtzen ditu. */
