@@ -10,12 +10,15 @@ const menuButton = document.getElementById('btnMenu');
 const budgetForm = document.getElementById('aurrekontuaForm');
 const budgetSubmitButton = document.getElementById('aurrekontua-btnSubmit');
 const budgetStatus = document.getElementById('aurrekontua-api-status');
+const invoiceForm = document.getElementById('fakturaForm');
+const invoiceSubmitButton = document.getElementById('faktura-btnSubmit');
+const invoiceStatus = document.getElementById('faktura-api-status');
 const budgetTitleOptions = {
   duration: false,
   equipment: false,
   windSection: false
 };
-let budgetApiReady = false;
+let documentApiReady = false;
 
 function showSection(sectionId) {
   for (const id of sectionIds) {
@@ -35,9 +38,7 @@ document.getElementById('btnContrato').addEventListener('click', () => {
   showSection('formContrato');
 });
 document.getElementById('btnDesdeCero').addEventListener('click', () => {
-  showSection('formFaktura');
-});
-document.getElementById('btnDesdePresupuesto').addEventListener('click', () => {
+  resetInvoiceForm();
   showSection('formFaktura');
 });
 menuButton.addEventListener('click', () => {
@@ -47,6 +48,11 @@ menuButton.addEventListener('click', () => {
 budgetForm.addEventListener('submit', event => {
   event.preventDefault();
   submitBudget();
+});
+
+invoiceForm.addEventListener('submit', event => {
+  event.preventDefault();
+  submitInvoice();
 });
 
 function bindTitleToggle(buttonId, optionName) {
@@ -124,9 +130,9 @@ function formatDateForAppsScript(value) {
   return `${day}/${month}/${year}`;
 }
 
-function prepareBudgetData() {
-  const prefix = 'aurrekontua-';
-  const fields = Object.fromEntries(new FormData(budgetForm));
+function prepareDocumentData(form, documentType, titleOptions = {}) {
+  const prefix = `${documentType}-`;
+  const fields = Object.fromEntries(new FormData(form));
   const data = {};
 
   Object.entries(fields).forEach(([key, value]) => {
@@ -138,11 +144,11 @@ function prepareBudgetData() {
     ...data,
     dataInicio: formatDateForAppsScript(data.dataInicio),
     dataFin: formatDateForAppsScript(data.dataFin),
-    iraupena: radioValue('aurrekontua-iraupena'),
-    ekipoa: radioValue('aurrekontua-ekipoa'),
-    incluirIraupena: budgetTitleOptions.duration,
-    incluirEkipoa: budgetTitleOptions.equipment,
-    incluirHaizeak: budgetTitleOptions.windSection,
+    iraupena: radioValue(`${documentType}-iraupena`),
+    ekipoa: radioValue(`${documentType}-ekipoa`),
+    incluirIraupena: titleOptions.duration === true,
+    incluirEkipoa: titleOptions.equipment === true,
+    incluirHaizeak: titleOptions.windSection === true,
     word: data.mantenerWord === 'on'
   };
 }
@@ -169,7 +175,7 @@ async function postToAppsScript(payload) {
   return result;
 }
 
-function addBudgetDocument(file) {
+function addDocument(documentType, file) {
   if (!file ||
       typeof file.id !== 'string' ||
       typeof file.name !== 'string' ||
@@ -178,17 +184,18 @@ function addBudgetDocument(file) {
     throw new Error('Apps Script devolvió datos de documento incompletos.');
   }
 
-  const list = document.getElementById('aurrekontuaList');
-  const items = document.getElementById('aurrekontuaItems');
+  const list = document.getElementById(`${documentType}List`);
+  const items = document.getElementById(`${documentType}Items`);
+  const classPrefix = documentType === 'aurrekontua' ? 'presupuesto' : 'faktura';
   const row = document.createElement('div');
-  row.className = 'presupuesto-item';
+  row.className = `${classPrefix}-item`;
 
   const name = document.createElement('span');
-  name.className = 'presupuesto-name';
+  name.className = `${classPrefix}-name`;
   name.textContent = file.name;
 
   const actions = document.createElement('div');
-  actions.className = 'presupuesto-actions';
+  actions.className = `${classPrefix}-actions`;
 
   const viewButton = document.createElement('button');
   viewButton.type = 'button';
@@ -212,33 +219,85 @@ function addBudgetDocument(file) {
   list.classList.remove('hidden');
 }
 
-async function submitBudget() {
-  if (budgetSubmitButton.disabled || !budgetForm.reportValidity()) return;
+async function submitDocumentTest({
+  action,
+  documentType,
+  form,
+  submitButton,
+  status,
+  pendingMessage,
+  successMessage,
+  errorPrefix,
+  titleOptions = {},
+  onSuccess
+}) {
+  if (submitButton.disabled || !form.reportValidity()) return;
 
-  budgetSubmitButton.disabled = true;
-  budgetStatus.textContent = 'Generando presupuesto…';
+  submitButton.disabled = true;
+  status.textContent = pendingMessage;
   try {
     const result = await postToAppsScript({
-      action: 'submitBudgetTest',
-      data: prepareBudgetData()
+      action,
+      data: prepareDocumentData(form, documentType, titleOptions)
     });
-    addBudgetDocument(result.data);
-    budgetStatus.textContent = '¡Presupuesto creado!';
+    addDocument(documentType, result.data);
+    if (onSuccess) onSuccess();
+    status.textContent = successMessage;
     showPdf(result.data.viewUrl);
   } catch (error) {
-    budgetStatus.textContent = `No se pudo crear el presupuesto: ${error.message}`;
+    status.textContent = `${errorPrefix}: ${error.message}`;
   } finally {
-    budgetSubmitButton.disabled = !budgetApiReady;
+    submitButton.disabled = !documentApiReady;
   }
 }
 
-function initializeBudgetPricePreview(config) {
+function submitBudget() {
+  return submitDocumentTest({
+    action: 'submitBudgetTest',
+    documentType: 'aurrekontua',
+    form: budgetForm,
+    submitButton: budgetSubmitButton,
+    status: budgetStatus,
+    pendingMessage: 'Generando presupuesto de prueba…',
+    successMessage: '¡Presupuesto creado!',
+    errorPrefix: 'No se pudo crear el presupuesto',
+    titleOptions: budgetTitleOptions
+  });
+}
+
+function submitInvoice() {
+  return submitDocumentTest({
+    action: 'submitInvoiceTest',
+    documentType: 'faktura',
+    form: invoiceForm,
+    submitButton: invoiceSubmitButton,
+    status: invoiceStatus,
+    pendingMessage: 'Generando factura de prueba…',
+    successMessage: '¡Factura de prueba creada!',
+    errorPrefix: 'No se pudo crear la factura',
+    onSuccess: resetInvoiceForm
+  });
+}
+
+function resetInvoiceForm() {
+  invoiceForm.reset();
+  document.getElementById('container-faktura-dataFin').classList.add('hidden');
+  document.getElementById('faktura-dataFin').disabled = true;
+  invoiceStatus.textContent = documentApiReady
+    ? 'Tarifas y API PROBA listas para generar facturas de prueba.'
+    : 'Cargando tarifas y conexión con Apps Script…';
+  invoiceForm.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function initializePricePreview(config, documentType) {
   const data = config.prezioDatuak;
-  const preview = document.getElementById('aurrekontua-prezio-aurrebista');
+  const fieldId = fieldName => `${documentType}-${fieldName}`;
+  const form = document.getElementById(`${documentType}Form`);
+  const preview = document.getElementById(fieldId('prezio-aurrebista'));
   const status = preview.querySelector('[data-prezio-egoera]');
   const breakdown = preview.querySelector('[data-prezio-xehetasunak]');
-  const sonExtraOption = document.getElementById('aurrekontua-sonExtra');
-  const sonExtraPrice = document.getElementById('aurrekontua-precioSon');
+  const sonExtraOption = document.getElementById(fieldId('sonExtra'));
+  const sonExtraPrice = document.getElementById(fieldId('precioSon'));
 
   function seasonFor(isoDate) {
     const [year, month, day] = isoDate.split('-');
@@ -325,14 +384,14 @@ function initializeBudgetPricePreview(config) {
     sonExtraPrice.required = sonExtraOption.checked;
 
     const options = {
-      date: document.getElementById('aurrekontua-dataInicio').value,
-      duration: radioValue('aurrekontua-iraupena'),
-      equipment: radioValue('aurrekontua-ekipoa'),
-      windSection: document.getElementById('aurrekontua-haizeak').checked,
-      dinner: document.getElementById('aurrekontua-afaria').checked,
+      date: document.getElementById(fieldId('dataInicio')).value,
+      duration: radioValue(fieldId('iraupena')),
+      equipment: radioValue(fieldId('ekipoa')),
+      windSection: document.getElementById(fieldId('haizeak')).checked,
+      dinner: document.getElementById(fieldId('afaria')).checked,
       soundExtra: sonExtraOption.checked,
       soundExtraPrice: sonExtraPrice.value,
-      outsideNavarra: document.getElementById('aurrekontua-fueraNavarra').checked
+      outsideNavarra: document.getElementById(fieldId('fueraNavarra')).checked
     };
 
     try {
@@ -384,13 +443,12 @@ function initializeBudgetPricePreview(config) {
     if (!sonExtraOption.checked) sonExtraPrice.value = '';
     update();
   });
-  budgetForm.addEventListener('input', update);
-  budgetForm.addEventListener('change', update);
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
   update();
 }
 
 async function loadBudgetConfig() {
-  const status = document.getElementById('aurrekontua-api-status');
   const url = window.EZTITAN_CONFIG.appsScriptUrl;
 
   try {
@@ -431,9 +489,24 @@ async function loadBudgetConfig() {
       '',
       config.ekipoIzenak
     );
+    renderRadioOptions(
+      document.getElementById('faktura-listaIraupenas'),
+      config.iraupenak,
+      'faktura-iraupena',
+      ' ordu'
+    );
+    renderRadioOptions(
+      document.getElementById('faktura-listaEkipoak'),
+      config.ekipoak,
+      'faktura-ekipoa',
+      '',
+      config.ekipoIzenak
+    );
 
-    initializeBudgetPricePreview(config);
-    status.textContent = 'Tarifas cargadas. Comprobando conexión para generar presupuestos…';
+    initializePricePreview(config, 'aurrekontua');
+    initializePricePreview(config, 'faktura');
+    budgetStatus.textContent = 'Tarifas cargadas. Comprobando conexión con Apps Script…';
+    invoiceStatus.textContent = 'Tarifas cargadas. Comprobando conexión con Apps Script…';
     try {
       const health = await postToAppsScript({ action: 'health' });
       if (health.service !== 'apps-script' ||
@@ -442,14 +515,18 @@ async function loadBudgetConfig() {
         throw new Error('Apps Script no confirmó el endpoint de pruebas PROBA.');
       }
 
-      budgetApiReady = true;
+      documentApiReady = true;
       budgetSubmitButton.disabled = false;
-      status.textContent = 'Tarifas y API PROBA listas. Los documentos se guardarán en las carpetas de prueba.';
+      invoiceSubmitButton.disabled = false;
+      budgetStatus.textContent = 'Tarifas y API PROBA listas. Los documentos se guardarán en las carpetas de prueba.';
+      invoiceStatus.textContent = 'Tarifas y API PROBA listas para generar facturas de prueba.';
     } catch (error) {
-      status.textContent = `Tarifas cargadas, pero la API POST no está lista: ${error.message}`;
+      budgetStatus.textContent = `Tarifas cargadas, pero la API POST no está lista: ${error.message}`;
+      invoiceStatus.textContent = `Tarifas cargadas, pero la API POST no está lista: ${error.message}`;
     }
   } catch (error) {
-    status.textContent = `No se pudieron cargar las tarifas: ${error.message}`;
+    budgetStatus.textContent = `No se pudieron cargar las tarifas: ${error.message}`;
+    invoiceStatus.textContent = `No se pudieron cargar las tarifas: ${error.message}`;
   }
 }
 

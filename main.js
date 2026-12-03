@@ -110,23 +110,28 @@ function doPost(e) {
     });
   }
 
-  if (request.action !== 'submitBudgetTest') {
+  const documentType = request.action === 'submitBudgetTest'
+    ? 'aurrekontua'
+    : request.action === 'submitInvoiceTest'
+      ? 'faktura'
+      : null;
+  if (!documentType) {
     return apiJsonOutput_({ ok: false, error: 'Unknown API action.' });
   }
 
   if (!request.data || typeof request.data !== 'object' || Array.isArray(request.data)) {
-    return apiJsonOutput_({ ok: false, error: 'Budget data must be a JSON object.' });
+    return apiJsonOutput_({ ok: false, error: 'Document data must be a JSON object.' });
   }
 
   try {
     return apiJsonOutput_({
       ok: true,
-      data: submitDokumentuaIngurunean_(request.data, 'aurrekontua', 'PROBA')
+      data: submitDokumentuaIngurunean_(request.data, documentType, 'PROBA')
     });
   } catch (error) {
     return apiJsonOutput_({
       ok: false,
-      error: error && error.message ? error.message : 'Budget document creation failed.'
+      error: error && error.message ? error.message : 'Test document creation failed.'
     });
   }
 }

@@ -154,13 +154,106 @@
         <h1 id="facturaTitle">Fakturak</h1>
         <div class="invoice-actions">
           <button id="btnDesdeCero" type="button">Berria</button>
-          <button id="btnDesdePresupuesto" type="button">Aurrekontutik</button>
+          <button id="btnDesdePresupuesto" type="button" disabled>Aurrekontutik (hurrengo urratsa)</button>
         </div>
       </section>
 
-      <section id="formFaktura" class="app-shell hidden" aria-labelledby="facturaFormTitle">
-        <h1 id="facturaFormTitle">Faktura-sortzailea</h1>
-        <p>Este formulario se migrará en el siguiente paso.</p>
+      <section id="formFaktura" class="card hidden" aria-labelledby="facturaFormTitle">
+        <div class="field apartado">
+          <h2 id="facturaFormTitle">Faktura-sortzailea</h2>
+          <span class="required secondary-text">* Nahitaezko eremua da</span>
+        </div>
+
+        <form id="fakturaForm" class="baseForm">
+          <div class="field apartado">
+            <label class="label-title" for="faktura-bezeroa">Bezeroaren izena <span class="required">*</span></label>
+            <input id="faktura-bezeroa" name="faktura-bezeroa" required>
+          </div>
+
+          <div class="field apartado">
+            <label class="label-title" for="faktura-ifk">IFK <span class="required">*</span></label>
+            <input id="faktura-ifk" name="faktura-ifk" required>
+          </div>
+
+          <div class="field apartado">
+            <label class="label-title" for="faktura-helbidea">Helbidea <span class="required">*</span></label>
+            <input id="faktura-helbidea" name="faktura-helbidea" required>
+          </div>
+
+          <div class="field apartado">
+            <label class="label-title" for="faktura-herria">Herria <span class="required">*</span></label>
+            <input id="faktura-herria" name="faktura-herria" required>
+          </div>
+
+          <div class="field apartado">
+            <label class="label-title" for="faktura-probintzia">Probintzia <span class="required">*</span></label>
+            <input id="faktura-probintzia" name="faktura-probintzia" required>
+          </div>
+
+          <div class="field apartado fechas-group">
+            <div class="fecha-item">
+              <label class="label-title" for="faktura-dataInicio">Hasiera-data <span class="required">*</span></label>
+              <input class="secondary-text" type="date" id="faktura-dataInicio" name="faktura-dataInicio" required>
+            </div>
+            <div id="container-faktura-dataFin" class="fecha-item hidden">
+              <label class="label-title" for="faktura-dataFin">Amaiera-data</label>
+              <input class="secondary-text" type="date" id="faktura-dataFin" name="faktura-dataFin" disabled>
+            </div>
+          </div>
+
+          <div class="field apartado checkbox-group">
+            <label>Iraupena <span class="required">*</span></label>
+            <div id="faktura-listaIraupenas"></div>
+          </div>
+
+          <div class="field apartado checkbox-group">
+            <label>Ekipoa <span class="required">*</span></label>
+            <div id="faktura-listaEkipoak"></div>
+          </div>
+
+          <div class="field apartado checkbox-group">
+            <label class="label-title">Gehigarriak</label>
+            <input type="checkbox" id="faktura-haizeak" name="faktura-haizeak">
+            <label class="checkbox-option checkbox-option-inner" for="faktura-haizeak">Haizeak</label>
+            <input type="checkbox" id="faktura-afaria" name="faktura-afaria">
+            <label class="checkbox-option checkbox-option-inner" for="faktura-afaria">Afaria</label>
+            <div class="checkbox-with-input">
+              <input type="checkbox" id="faktura-sonExtra" name="faktura-sonExtra">
+              <label class="checkbox-option checkbox-option-inner" for="faktura-sonExtra">Sonorizazio gehigarria:</label>
+              <input class="secondary-text sonExtraInput" type="number" id="faktura-precioSon" name="faktura-precioSon" placeholder="Prezioa" min="0" step="0.01" disabled>
+              <label class="money" for="faktura-precioSon">€</label>
+            </div>
+            <input type="checkbox" id="faktura-fueraNavarra" name="faktura-fueraNavarra">
+            <label class="checkbox-option checkbox-option-inner" for="faktura-fueraNavarra">Nafarroatik kanpo</label>
+          </div>
+
+          <aside id="faktura-prezio-aurrebista" class="price-preview" aria-live="polite">
+            <h3>Prezioaren aurrebista</h3>
+            <p class="price-preview-status" data-prezio-egoera>Hautatu data, iraupena eta ekipoa prezioa kalkulatzeko.</p>
+            <dl class="price-preview-breakdown" data-prezio-xehetasunak hidden>
+              <div><dt>Iraupena</dt><dd data-prezioa="iraupena"></dd></div>
+              <div><dt>Ekipoa</dt><dd data-prezioa="ekipoa"></dd></div>
+              <div data-son-extra-lerroa hidden><dt>Sonorizazio gehigarria</dt><dd data-prezioa="son-extra"></dd></div>
+              <div class="price-preview-extras" data-prezio-gehigarriak></div>
+              <div class="price-preview-subtotal"><dt>Azpitotala</dt><dd data-prezioa="azpitotala"></dd></div>
+              <div><dt>BEZa</dt><dd data-prezioa="bez"></dd></div>
+              <div class="price-preview-total"><dt>Guztira</dt><dd data-prezioa="guztira"></dd></div>
+            </dl>
+          </aside>
+
+          <div class="field apartado checkbox-group">
+            <input type="checkbox" id="faktura-mantenerWord" name="faktura-mantenerWord">
+            <label class="checkbox-option" for="faktura-mantenerWord"> Word fitxategi editagarria gorde</label>
+          </div>
+
+          <p id="faktura-api-status" role="status">Cargando tarifas y conexión con Apps Script…</p>
+          <button id="faktura-btnSubmit" class="label-title generate-button" type="submit" disabled>Sortu Faktura</button>
+        </form>
+
+        <div id="fakturaList" class="dokumentuakList field apartado hidden">
+          <h2>Sortutako fakturak</h2>
+          <div id="fakturaItems" class="dokumentuakItems"></div>
+        </div>
       </section>
 
       <section id="formContrato" class="app-shell hidden" aria-labelledby="contratoTitle">
