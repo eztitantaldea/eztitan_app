@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "EZTitan",
+  "short_name": "EZTitan",
+  "description": "Aurrekontuak, fakturak eta kontratuak sortzeko aplikazioa.",
+  "lang": "eu",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bdb5da",
+  "theme_color": "#bdb5da",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

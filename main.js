@@ -11,64 +11,37 @@ function inguruneaLortu_() {
 }
 
 /**
- * GET eskaerak kudeatu: aplikazioa erakutsi edo deskarga-ekintza ebatzi.
+ * GET eskaerak kudeatu: API publiko mugatuak soilik.
  * @param {Object} e Kontsulta-parametroak dituen GET gertaera.
- * @returns {Object} HtmlOutput edo TextOutput erantzuna.
+ * @returns {Object} JSON edo testu erantzuna.
  */
 function doGet(e) {
-  Session.getActiveUser();
   if (e.parameter.api === 'health') {
     return ContentService
       .createTextOutput(JSON.stringify({ ok: true, service: 'apps-script' }))
-      .setMimeType(ContentService.MimeType.JSON);
+      .setMimeType(ContentService.MimeType.JSON)
   }
   if (e.parameter.api === 'config') {
     return ContentService
       .createTextOutput(JSON.stringify(datuOrokorrakLortu_(e.parameter.environment)))
-      .setMimeType(ContentService.MimeType.JSON);
+      .setMimeType(ContentService.MimeType.JSON)
   }
 
   const ekintza = e.parameter.action;
-
   if (!ekintza) {
-    const txantiloia = HtmlService.createTemplateFromFile('index');
-    txantiloia.datuOrokorrak = datuOrokorrakLortu_();
-
-    return txantiloia
-      .evaluate()
-      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-  }
-
-  if (ekintza === 'download') {
-    const fitxategiId = e.parameter.id;
-    if (!fitxategiId) {
-      return ContentService.createTextOutput('No se proporcionó id')
-        .setMimeType(ContentService.MimeType.TEXT)
-        .setHeader('Access-Control-Allow-Origin', '*');
-    }
-
-    try {
-      const fitxategia = DriveApp.getFileById(fitxategiId);
-      const edukia = fitxategia.getBlob();
-
-      return ContentService
-        .createTextOutput(edukia.getBytes())
-        .setMimeType(edukia.getContentType())
-        .setHeader('Access-Control-Allow-Origin', '*');
-    } catch (errorea) {
-      return ContentService.createTextOutput(`Error: ${errorea.message}`)
-        .setMimeType(ContentService.MimeType.TEXT)
-        .setHeader('Access-Control-Allow-Origin', '*');
-    }
+    return ContentService
+      .createTextOutput('La interfaz de Apps Script está desactivada; utiliza la PWA de EZTitan.')
+      .setMimeType(ContentService.MimeType.TEXT);
   }
 
   return ContentService.createTextOutput('Acción desconocida')
-    .setMimeType(ContentService.MimeType.TEXT)
-    .setHeader('Access-Control-Allow-Origin', '*');
+    .setMimeType(ContentService.MimeType.TEXT);
 }
 
 function datuOrokorrakLortu_(ingurunea) {
-  const inguruneGakoa = ingurunea === 'PROBA' ? 'PROBA' : inguruneaLortu_();
+  const inguruneGakoa = ingurunea === 'PROBA' || ingurunea === 'LAN'
+    ? ingurunea
+    : inguruneaLortu_();
   const inguruneKonfigurazioa = KONFIGURAZIOA.INGURUNEAK[inguruneGakoa];
   const prezioKalkulagailua = new PrezioKalkulagailua(inguruneKonfigurazioa.PREZIO_ORRI_ID);
 
@@ -101,27 +74,53 @@ function doPost(e) {
     return apiJsonOutput_({ ok: false, error: 'Request body must be a JSON object.' });
   }
 
+  let authenticatedEmail;
+  try {
+    authenticatedEmail = firebaseUserEmailLortu_(request.idToken);
+  } catch (error) {
+    return apiJsonOutput_({
+      ok: false,
+      error: error && error.message ? error.message : 'Authentication failed.'
+    });
+  }
+
+  let environment;
+  try {
+    environment = apiEnvironmentLortu_(request);
+  } catch (error) {
+    return apiJsonOutput_({
+      ok: false,
+      error: error && error.message ? error.message : 'A valid environment is required.'
+    });
+  }
+
   if (request.action === 'health') {
     return apiJsonOutput_({
       ok: true,
       service: 'apps-script',
       method: 'POST',
-      environment: 'PROBA'
+      environment,
+      authenticated: true,
+      email: authenticatedEmail
     });
   }
 
-  if (request.action === 'listBudgetsTest') {
+  if (request.action === 'listBudgets' || request.action === 'listBudgetsTest') {
+    const targetEnvironment = request.action === 'listBudgetsTest' ? 'PROBA' : environment;
     try {
-      return apiJsonOutput_({ ok: true, data: aurrekontuakPROBALortu_() });
+      return apiJsonOutput_({
+        ok: true,
+        data: aurrekontuakInguruneanLortu_(targetEnvironment)
+      });
     } catch (error) {
       return apiJsonOutput_({
         ok: false,
-        error: error && error.message ? error.message : 'Could not list PROBA budgets.'
+        error: error && error.message ? error.message : 'Could not list budgets.'
       });
     }
   }
 
-  if (request.action === 'getBudgetTest') {
+  if (request.action === 'getBudget' || request.action === 'getBudgetTest') {
     if (!request.data || typeof request.data !== 'object' ||
         Array.isArray(request.data) ||
         typeof request.data.id !== 'string' ||
@@ -129,27 +128,31 @@ function doPost(e) {
       return apiJsonOutput_({ ok: false, error: 'A budget id is required.' });
     }
 
+    const targetEnvironment = request.action === 'getBudgetTest' ? 'PROBA' : environment;
     try {
       return apiJsonOutput_({
         ok: true,
-        data: aurrekontuDatuakPROBALortu_(request.data.id)
+        data: aurrekontuDatuakInguruneanLortu_(request.data.id, targetEnvironment)
       });
     } catch (error) {
       return apiJsonOutput_({
         ok: false,
-        error: error && error.message ? error.message : 'Could not load the PROBA budget.'
+        error: error && error.message ? error.message : 'Could not load the budget.'
       });
     }
   }
 
   let documentType;
   switch (request.action) {
+    case 'submitBudget':
     case 'submitBudgetTest':
       documentType = 'aurrekontua';
       break;
+    case 'submitInvoice':
     case 'submitInvoiceTest':
       documentType = 'faktura';
       break;
+    case 'submitContract':
     case 'submitContractTest':
       documentType = 'kontratua';
       break;
@@ -157,6 +160,7 @@ function doPost(e) {
       return apiJsonOutput_({ ok: false, error: 'Unknown API action.' });
   }
 
+  const targetEnvironment = request.action.endsWith('Test') ? 'PROBA' : environment;
   if (!request.data || typeof request.data !== 'object' || Array.isArray(request.data)) {
     return apiJsonOutput_({ ok: false, error: 'Document data must be a JSON object.' });
   }
@@ -164,14 +168,130 @@ function doPost(e) {
   try {
     return apiJsonOutput_({
       ok: true,
-      data: submitDokumentuaIngurunean_(request.data, documentType, 'PROBA')
+      data: submitDokumentuaIngurunean_(request.data, documentType, targetEnvironment)
     });
   } catch (error) {
     return apiJsonOutput_({
       ok: false,
-      error: error && error.message ? error.message : 'Test document creation failed.'
+      error: error && error.message ? error.message : 'Document creation failed.'
     });
   }
+}
+
+function apiEnvironmentLortu_(request) {
+  const legacyProbaActions = [
+    'listBudgetsTest',
+    'getBudgetTest',
+    'submitBudgetTest',
+    'submitInvoiceTest',
+    'submitContractTest'
+  ];
+  if (legacyProbaActions.includes(request.action) ||
+      (request.action === 'health' && request.environment === undefined)) {
+    return 'PROBA';
+  }
+  if (request.environment === 'PROBA' || request.environment === 'LAN') {
+    return request.environment;
+  }
+  throw new Error('Unsupported or missing environment.');
+}
+
+function firebaseUserEmailLortu_(idToken) {
+  if (typeof idToken !== 'string' || !idToken.trim() || idToken.length > 10000) {
+    throw new Error('Inicia sesión con Google para continuar.');
+  }
+
+  const properties = PropertiesService.getScriptProperties();
+  const apiKey = properties.getProperty('FIREBASE_WEB_API_KEY');
+  if (!apiKey) {
+    throw new Error('La autenticación aún no está configurada en Apps Script.');
+  }
+  const allowedEmails = firebaseAllowedEmailsLortu_();
+
+  const response = UrlFetchApp.fetch(
+    `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify({ idToken }),
+      muteHttpExceptions: true
+    }
+  );
+  if (response.getResponseCode() !== 200) {
+    throw new Error('La sesión de Google no es válida o ha caducado. Inicia sesión de nuevo.');
+  }
+
+  let identity;
+  try {
+    identity = JSON.parse(response.getContentText());
+  } catch (error) {
+    throw new Error('Firebase devolvió una respuesta de identidad no válida.');
+  }
+
+  const user = identity && Array.isArray(identity.users) ? identity.users[0] : null;
+  const email = user && typeof user.email === 'string'
+    ? user.email.trim().toLowerCase()
+    : '';
+  const isGoogleUser = user &&
+    Array.isArray(user.providerUserInfo) &&
+    user.providerUserInfo.some(provider => provider.providerId === 'google.com');
+  if (!email || user.emailVerified !== true || !isGoogleUser) {
+    throw new Error('Inicia sesión con una cuenta Google verificada.');
+  }
+  if (!allowedEmails.includes(email)) {
+    throw new Error('Esta cuenta Google no está autorizada para usar EZTitan.');
+  }
+
+  return email;
+}
+
+function firebaseAllowedEmailsLortu_() {
+  const allowedEmailsValue =
+    PropertiesService.getScriptProperties().getProperty('AUTHORIZED_EMAILS');
+  if (!allowedEmailsValue) {
+    throw new Error('No hay cuentas autorizadas configuradas en Apps Script.');
+  }
+
+  const allowedEmails = [...new Set(
+    allowedEmailsValue
+      .split(/[,\s;]+/)
+      .map(email => email.trim().toLowerCase())
+      .filter(email => email.includes('@'))
+  )];
+  if (!allowedEmails.length) {
+    throw new Error('AUTHORIZED_EMAILS no contiene cuentas válidas.');
+  }
+  return allowedEmails;
+}
+
+function probaKarpetakErabiltzaileBaimendueiPartekatu_() {
+  return inguruneKarpetakErabiltzaileBaimendueiPartekatu_('PROBA');
+}
+
+function inguruneKarpetakErabiltzaileBaimendueiPartekatu_(ingurunea) {
+  const allowedEmails = firebaseAllowedEmailsLortu_();
+  const environmentConfig = KONFIGURAZIOA.INGURUNEAK[ingurunea];
+  if (!environmentConfig) {
+    throw new Error('Unsupported document environment.');
+  }
+  const folders = Object.values(environmentConfig.KARPETA_ID);
+  if (environmentConfig.AURREKONTUEN_INPORTAZIO_KARPETA_ID) {
+    folders.push(environmentConfig.AURREKONTUEN_INPORTAZIO_KARPETA_ID);
+  }
+  const folderIds = [...new Set(folders.filter(Boolean))];
+  folderIds.forEach(folderId => {
+    const folder = DriveApp.getFolderById(folderId);
+    allowedEmails.forEach(email => folder.addViewer(email));
+  });
+  return `Carpetas ${ingurunea} compartidas con ${allowedEmails.length} cuentas autorizadas.`;
+}
+
+function probaKarpetakPartekatu() {
+  return probaKarpetakErabiltzaileBaimendueiPartekatu_();
+}
+
+function lanKarpetakPartekatu() {
+  return inguruneKarpetakErabiltzaileBaimendueiPartekatu_('LAN');
 }
 
 function apiJsonOutput_(data) {

@@ -385,7 +385,8 @@ function obtenerPresupuestos() {
  * @returns {Array<Object>} Fitxategiaren identifikatzailea, izena eta ekitaldiaren laburpena.
  */
 function aurrekontuakLortu_() {
-  const aurrekontuKarpetaId = '1Rx0DGKlmVo1DvKwxrqprNsj4U_hno0Yf';
+  const aurrekontuKarpetaId =
+    KONFIGURAZIOA.INGURUNEAK.LAN.AURREKONTUEN_INPORTAZIO_KARPETA_ID;
   const aurrekontuKarpeta = DriveApp.getFolderById(aurrekontuKarpetaId);
   const pdfFitxategiak = aurrekontuKarpeta.getFilesByType(MimeType.PDF);
   const aurrekontuak = [];
@@ -464,8 +465,31 @@ function obtenerDatosPresupuesto(fitxategiId) {
  * @returns {Object} Aurrekontua sortzeko erabilitako datuak.
  */
 function aurrekontuDatuakLortu_(fitxategiId) {
-  const fitxategia = DriveApp.getFileById(fitxategiId);
-  return JSON.parse(fitxategia.getDescription());
+  const karpetaId =
+    KONFIGURAZIOA.INGURUNEAK.LAN.AURREKONTUEN_INPORTAZIO_KARPETA_ID;
+  const fitxategiak = DriveApp.getFolderById(karpetaId).getFilesByType(MimeType.PDF);
+  let fitxategia = null;
+  while (fitxategiak.hasNext()) {
+    const hautagaia = fitxategiak.next();
+    if (hautagaia.getId() === fitxategiId) {
+      fitxategia = hautagaia;
+      break;
+    }
+  }
+  if (!fitxategia) {
+    throw new Error('Budget not found in the production import folder.');
+  }
+
+  const laburpena = aurrekontuFitxategiaLaburtu_(fitxategia);
+  if (!aurrekontuLaburpenaInportagarriaDa_(laburpena)) {
+    throw new Error('The selected production file is not an importable budget.');
+  }
+
+  const datuak = JSON.parse(fitxategia.getDescription() || '');
+  if (!datuak || typeof datuak !== 'object' || Array.isArray(datuak)) {
+    throw new Error('The production budget has no importable data.');
+  }
+  return datuak;
 }
 
 /**
@@ -478,6 +502,12 @@ function aurrekontuakPROBALortu_() {
   return aurrekontuPDFakKarpetaZuhaitzeanLortu_(karpeta)
     .map(aurrekontuFitxategiaLaburtu_)
     .filter(aurrekontuLaburpenaInportagarriaDa_);
+}
+
+function aurrekontuakInguruneanLortu_(ingurunea) {
+  if (ingurunea === 'LAN') return aurrekontuakLortu_();
+  if (ingurunea === 'PROBA') return aurrekontuakPROBALortu_();
+  throw new Error('Unsupported document environment.');
 }
 
 /**
@@ -504,6 +534,12 @@ function aurrekontuDatuakPROBALortu_(fitxategiId) {
     throw new Error('The PROBA budget has no importable data.');
   }
   return datuak;
+}
+
+function aurrekontuDatuakInguruneanLortu_(fitxategiId, ingurunea) {
+  if (ingurunea === 'LAN') return aurrekontuDatuakLortu_(fitxategiId);
+  if (ingurunea === 'PROBA') return aurrekontuDatuakPROBALortu_(fitxategiId);
+  throw new Error('Unsupported document environment.');
 }
 
 /**

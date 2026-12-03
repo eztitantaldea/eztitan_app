@@ -114,9 +114,87 @@ p {
   border: 0;
 }
 
+.auth-screen {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.auth-card {
+  display: grid;
+  gap: 20px;
+  width: min(100%, 440px);
+  padding: clamp(24px, 6vw, 40px);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(60 64 67 / 30%), 0 1px 3px rgb(60 64 67 / 15%);
+}
+
+.auth-card h1 {
+  color: #5c2483;
+}
+
+.auth-button {
+  min-height: 52px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: #5c2483;
+  font: inherit;
+  cursor: pointer;
+}
+
+.auth-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.auth-header {
+  position: fixed;
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 16px);
+}
+
+.auth-header span {
+  overflow: hidden;
+  color: #202124;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-header .environment-badge {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #e8f0fe;
+  color: #174ea6;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.auth-header .environment-badge--production {
+  background: #fce8e6;
+  color: #a50e0e;
+}
+
 @media (max-width: 600px) {
   body {
     padding: 16px 12px;
+  }
+
+  .auth-header {
+    gap: 6px;
+  }
+
+  .auth-header .menu-button {
+    padding: 8px 10px;
   }
 
   .main-menu {

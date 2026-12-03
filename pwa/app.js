@@ -1,3 +1,9 @@
+const APP_ENVIRONMENT = window.EZTITAN_CONFIG.environment;
+if (APP_ENVIRONMENT !== 'PROBA' && APP_ENVIRONMENT !== 'LAN') {
+  throw new Error('La configuración de EZTitan contiene un entorno no válido.');
+}
+const IS_PROBA_ENVIRONMENT = APP_ENVIRONMENT === 'PROBA';
+
 const sectionIds = [
   'mainMenu',
   'formPresupuesto',
@@ -20,7 +26,22 @@ const budgetSelectorButton = document.getElementById('btnDesdePresupuesto');
 const budgetSelectorModal = document.getElementById('modalSeleccionPresupuesto');
 const budgetSelectorSpinner = document.getElementById('spinnerSeleccionPresupuesto');
 const budgetSelectorList = document.getElementById('listaPresupuestos');
+const authScreen = document.getElementById('authScreen');
+const authApp = document.getElementById('authApp');
+const authStatus = document.getElementById('authStatus');
+const environmentBadge = document.getElementById('environmentBadge');
+const authUserEmail = document.getElementById('authUserEmail');
+const googleSignInButton = document.getElementById('googleSignInButton');
+const googleSignOutButton = document.getElementById('googleSignOutButton');
+environmentBadge.textContent = IS_PROBA_ENVIRONMENT ? 'PROBA · PRUEBAS' : 'LAN · PRODUCCIÓN';
+environmentBadge.classList.toggle('environment-badge--production', !IS_PROBA_ENVIRONMENT);
 let budgetCache = null;
+let currentFirebaseUser = null;
+let firebaseAuth = null;
+let googleProvider = null;
+let firebaseSignIn = null;
+let firebaseSignOut = null;
+let authNotice = '';
 const budgetTitleOptions = {
   duration: false,
   equipment: false,
@@ -58,6 +79,27 @@ document.getElementById('cancelarSeleccionPresupuesto').addEventListener('click'
 });
 menuButton.addEventListener('click', () => {
   showSection('mainMenu');
+});
+
+googleSignInButton.addEventListener('click', async () => {
+  authNotice = '';
+  googleSignInButton.disabled = true;
+  authStatus.textContent = 'Conectando con Google…';
+  try {
+    await firebaseSignIn(firebaseAuth, googleProvider);
+  } catch (error) {
+    authStatus.textContent = `No se pudo iniciar sesión: ${error.message}`;
+    googleSignInButton.disabled = false;
+  }
+});
+
+googleSignOutButton.addEventListener('click', async () => {
+  if (!firebaseAuth || !firebaseSignOut) return;
+  try {
+    await firebaseSignOut(firebaseAuth);
+  } catch (error) {
+    authStatus.textContent = `No se pudo cerrar la sesión: ${error.message}`;
+  }
 });
 
 budgetForm.addEventListener('submit', event => {
@@ -186,10 +228,14 @@ function prepareDocumentData(form, documentType, titleOptions = {}) {
 }
 
 async function postToAppsScript(payload) {
+  if (!currentFirebaseUser) {
+    throw new Error('Inicia sesión con una cuenta Google autorizada.');
+  }
+  const idToken = await currentFirebaseUser.getIdToken();
   const response = await fetch(window.EZTITAN_CONFIG.appsScriptUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({ ...payload, environment: APP_ENVIRONMENT, idToken })
   });
   if (!response.ok) {
     throw new Error(`Apps Script devolvió HTTP ${response.status}`);
@@ -255,7 +301,7 @@ function addDocument(documentType, file) {
   list.classList.remove('hidden');
 }
 
-async function submitDocumentTest({
+async function submitDocument({
   action,
   documentType,
   form,
@@ -297,13 +343,15 @@ async function submitDocumentTest({
 }
 
 function submitBudget() {
-  return submitDocumentTest({
-    action: 'submitBudgetTest',
+  return submitDocument({
+    action: 'submitBudget',
     documentType: 'aurrekontua',
     form: budgetForm,
     submitButton: budgetSubmitButton,
     status: budgetStatus,
-    pendingMessage: 'Generando presupuesto de prueba…',
+    pendingMessage: IS_PROBA_ENVIRONMENT
+      ? 'Generando presupuesto de prueba…'
+      : 'Generando presupuesto…',
     successMessage: '¡Presupuesto creado!',
     errorPrefix: 'No se pudo crear el presupuesto',
     titleOptions: budgetTitleOptions,
@@ -314,28 +362,36 @@ function submitBudget() {
 }
 
 function submitInvoice() {
-  return submitDocumentTest({
-    action: 'submitInvoiceTest',
+  return submitDocument({
+    action: 'submitInvoice',
     documentType: 'faktura',
     form: invoiceForm,
     submitButton: invoiceSubmitButton,
     status: invoiceStatus,
-    pendingMessage: 'Generando factura de prueba…',
-    successMessage: '¡Factura de prueba creada!',
+    pendingMessage: IS_PROBA_ENVIRONMENT
+      ? 'Generando factura de prueba…'
+      : 'Generando factura…',
+    successMessage: IS_PROBA_ENVIRONMENT
+      ? '¡Factura de prueba creada!'
+      : '¡Factura creada!',
     errorPrefix: 'No se pudo crear la factura',
     onSuccess: resetInvoiceForm
   });
 }
 
 function submitContract() {
-  return submitDocumentTest({
-    action: 'submitContractTest',
+  return submitDocument({
+    action: 'submitContract',
     documentType: 'kontratua',
     form: contractForm,
     submitButton: contractSubmitButton,
     status: contractStatus,
-    pendingMessage: 'Generando contrato de prueba…',
-    successMessage: '¡Contrato de prueba creado!',
+    pendingMessage: IS_PROBA_ENVIRONMENT
+      ? 'Generando contrato de prueba…'
+      : 'Generando contrato…',
+    successMessage: IS_PROBA_ENVIRONMENT
+      ? '¡Contrato de prueba creado!'
+      : '¡Contrato creado!',
     errorPrefix: 'No se pudo crear el contrato',
     validate: validateContractForm,
     prepareData: prepareContractData
@@ -421,8 +477,11 @@ function resetInvoiceForm() {
   invoiceForm.reset();
   document.getElementById('container-faktura-dataFin').classList.add('hidden');
   document.getElementById('faktura-dataFin').disabled = true;
-  invoiceStatus.textContent = documentApiReady
+  const readyMessage = IS_PROBA_ENVIRONMENT
     ? 'Tarifas y API PROBA listas para generar facturas de prueba.'
+    : 'Tarifas y API de producción listas para generar facturas.';
+  invoiceStatus.textContent = documentApiReady
+    ? readyMessage
     : 'Cargando tarifas y conexión con Apps Script…';
   invoiceForm.dispatchEvent(new Event('input', { bubbles: true }));
 }
@@ -439,7 +498,7 @@ async function openBudgetSelector() {
   }
 
   try {
-    const result = await postToAppsScript({ action: 'listBudgetsTest' });
+    const result = await postToAppsScript({ action: 'listBudgets' });
     if (!Array.isArray(result.data)) {
       throw new Error('Apps Script devolvió una lista de presupuestos no válida.');
     }
@@ -456,7 +515,9 @@ function renderBudgetOptions(budgets) {
   budgetSelectorList.replaceChildren();
 
   if (!budgets.length) {
-    budgetSelectorList.textContent = 'Ez da PROBA aurrekonturik aurkitu.';
+    budgetSelectorList.textContent = IS_PROBA_ENVIRONMENT
+      ? 'Ez da PROBA aurrekonturik aurkitu.'
+      : 'Ez da aurrekonturik aurkitu.';
     return;
   }
 
@@ -526,13 +587,14 @@ async function loadBudgetForInvoice(budgetId) {
   budgetSelectorModal.classList.add('hidden');
   try {
     const result = await postToAppsScript({
-      action: 'getBudgetTest',
+      action: 'getBudget',
       data: { id: budgetId }
     });
     populateInvoiceFromBudget(result.data);
     showSection('formFaktura');
-    invoiceStatus.textContent =
-      'Presupuesto importado. Completa los datos del cliente para generar la factura de prueba.';
+    invoiceStatus.textContent = IS_PROBA_ENVIRONMENT
+      ? 'Presupuesto importado. Completa los datos del cliente para generar la factura de prueba.'
+      : 'Presupuesto importado. Completa los datos del cliente para generar la factura.';
   } catch (error) {
     budgetSelectorModal.classList.remove('hidden');
     showBudgetSelectorError(`No se pudo importar el presupuesto: ${error.message}`);
@@ -759,7 +821,7 @@ async function loadBudgetConfig() {
   try {
     const configUrl = new URL(url);
     configUrl.searchParams.set('api', 'config');
-    configUrl.searchParams.set('environment', 'PROBA');
+    configUrl.searchParams.set('environment', APP_ENVIRONMENT);
     const response = await fetch(configUrl);
     if (!response.ok) {
       throw new Error(`Apps Script devolvió HTTP ${response.status}`);
@@ -824,35 +886,138 @@ async function loadBudgetConfig() {
     initializePricePreview(config, 'aurrekontua');
     initializePricePreview(config, 'faktura');
     initializePricePreview(config, 'kontratua');
-    budgetStatus.textContent = 'Tarifas cargadas. Comprobando conexión con Apps Script…';
-    invoiceStatus.textContent = 'Tarifas cargadas. Comprobando conexión con Apps Script…';
-    contractStatus.textContent = 'Tarifas cargadas. Comprobando conexión con Apps Script…';
-    try {
-      const health = await postToAppsScript({ action: 'health' });
-      if (health.service !== 'apps-script' ||
-          health.method !== 'POST' ||
-          health.environment !== 'PROBA') {
-        throw new Error('Apps Script no confirmó el endpoint de pruebas PROBA.');
-      }
-
-      documentApiReady = true;
-      budgetSubmitButton.disabled = false;
-      invoiceSubmitButton.disabled = false;
-      contractSubmitButton.disabled = false;
-      budgetSelectorButton.disabled = false;
-      budgetStatus.textContent = 'Tarifas y API PROBA listas. Los documentos se guardarán en las carpetas de prueba.';
-      invoiceStatus.textContent = 'Tarifas y API PROBA listas para generar facturas de prueba.';
-      contractStatus.textContent = 'Tarifas y API PROBA listas para generar contratos de prueba.';
-    } catch (error) {
-      budgetStatus.textContent = `Tarifas cargadas, pero la API POST no está lista: ${error.message}`;
-      invoiceStatus.textContent = `Tarifas cargadas, pero la API POST no está lista: ${error.message}`;
-      contractStatus.textContent = `Tarifas cargadas, pero la API POST no está lista: ${error.message}`;
-    }
+    documentApiReady = true;
+    budgetSubmitButton.disabled = false;
+    invoiceSubmitButton.disabled = false;
+    contractSubmitButton.disabled = false;
+    budgetSelectorButton.disabled = false;
+    budgetStatus.textContent = IS_PROBA_ENVIRONMENT
+      ? 'Tarifas y API PROBA listas. Los documentos se guardarán en las carpetas de prueba.'
+      : 'Tarifas y API de producción listas. Los documentos se guardarán en las carpetas de producción.';
+    invoiceStatus.textContent = IS_PROBA_ENVIRONMENT
+      ? 'Tarifas y API PROBA listas para generar facturas de prueba.'
+      : 'Tarifas y API de producción listas para generar facturas.';
+    contractStatus.textContent = IS_PROBA_ENVIRONMENT
+      ? 'Tarifas y API PROBA listas para generar contratos de prueba.'
+      : 'Tarifas y API de producción listas para generar contratos.';
   } catch (error) {
+    documentApiReady = false;
     budgetStatus.textContent = `No se pudieron cargar las tarifas: ${error.message}`;
     invoiceStatus.textContent = `No se pudieron cargar las tarifas: ${error.message}`;
     contractStatus.textContent = `No se pudieron cargar las tarifas: ${error.message}`;
   }
 }
 
-loadBudgetConfig();
+function clearAuthenticatedUiState() {
+  budgetCache = null;
+  budgetSelectorModal.classList.add('hidden');
+  budgetSelectorList.replaceChildren();
+  pdfModal.classList.add('hidden');
+  pdfFrame.src = '';
+
+  [budgetForm, contractForm].forEach(form => {
+    form.reset();
+    form.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  resetInvoiceForm();
+  document.getElementById('kontratua-pase2').classList.add('hidden');
+  document.getElementById('kontratua-btnAddPase').disabled = false;
+  Object.entries({
+    'aurrekontua-btnIncluirIraupena': 'duration',
+    'aurrekontua-btnIncluirEkipoa': 'equipment',
+    'aurrekontua-btnIncluirHaizeak': 'windSection'
+  }).forEach(([buttonId, option]) => {
+    budgetTitleOptions[option] = false;
+    const button = document.getElementById(buttonId);
+    button.classList.remove('active');
+    button.setAttribute('aria-pressed', 'false');
+  });
+  document.querySelectorAll('.dokumentuakItems').forEach(items => items.replaceChildren());
+  document.querySelectorAll('.dokumentuakList').forEach(list => list.classList.add('hidden'));
+}
+
+async function handleFirebaseUserChanged(user) {
+  if (!user) {
+    currentFirebaseUser = null;
+    documentApiReady = false;
+    budgetSubmitButton.disabled = true;
+    invoiceSubmitButton.disabled = true;
+    contractSubmitButton.disabled = true;
+    budgetSelectorButton.disabled = true;
+    authUserEmail.textContent = '';
+    authApp.classList.add('hidden');
+    authScreen.classList.remove('hidden');
+    googleSignInButton.disabled = !firebaseAuth;
+    clearAuthenticatedUiState();
+    authStatus.textContent = authNotice || 'Inicia sesión con una cuenta Google autorizada.';
+    authNotice = '';
+    return;
+  }
+
+  if (currentFirebaseUser && currentFirebaseUser.uid !== user.uid) {
+    clearAuthenticatedUiState();
+  }
+  currentFirebaseUser = user;
+  authStatus.textContent = 'Verificando tu cuenta y permisos…';
+  googleSignInButton.disabled = true;
+
+  try {
+    const health = await postToAppsScript({ action: 'health' });
+    if (health.service !== 'apps-script' ||
+        health.method !== 'POST' ||
+        health.environment !== APP_ENVIRONMENT ||
+        health.authenticated !== true ||
+        typeof health.email !== 'string' ||
+        health.email.toLowerCase() !== user.email.toLowerCase()) {
+      throw new Error('Apps Script aún no confirma la autenticación. Publica primero la nueva versión del backend.');
+    }
+
+    authUserEmail.textContent = user.email;
+    authScreen.classList.add('hidden');
+    authApp.classList.remove('hidden');
+    authStatus.textContent = 'Cargando tarifas…';
+    await loadBudgetConfig();
+  } catch (error) {
+    authApp.classList.add('hidden');
+    authScreen.classList.remove('hidden');
+    authStatus.textContent = error.message;
+    if (error.message.includes('no está autorizada')) {
+      authNotice = error.message;
+      try {
+        await firebaseSignOut(firebaseAuth);
+      } catch (signOutError) {
+        authStatus.textContent = `${error.message} No se pudo cerrar la sesión: ${signOutError.message}`;
+      }
+    } else {
+      googleSignInButton.disabled = false;
+    }
+  }
+}
+
+async function initializeFirebaseAuthentication() {
+  try {
+    if (!window.EZTITAN_CONFIG.firebase ||
+        window.EZTITAN_CONFIG.firebase.projectId !== 'eztitan-5c664') {
+      throw new Error('La configuración de Firebase no está completa.');
+    }
+
+    const sdkBase = 'https://www.gstatic.com/firebasejs/13.4.0/';
+    const [appSdk, authSdk] = await Promise.all([
+      import(`${sdkBase}firebase-app.js`),
+      import(`${sdkBase}firebase-auth.js`)
+    ]);
+    const app = appSdk.initializeApp(window.EZTITAN_CONFIG.firebase);
+    firebaseAuth = authSdk.getAuth(app);
+    googleProvider = new authSdk.GoogleAuthProvider();
+    firebaseSignIn = authSdk.signInWithPopup;
+    firebaseSignOut = authSdk.signOut;
+    googleSignInButton.disabled = false;
+    authStatus.textContent = 'Inicia sesión con una cuenta Google autorizada.';
+    authSdk.onAuthStateChanged(firebaseAuth, handleFirebaseUserChanged);
+  } catch (error) {
+    authStatus.textContent = `No se pudo preparar el inicio de sesión: ${error.message}`;
+    googleSignInButton.disabled = true;
+  }
+}
+
+initializeFirebaseAuthentication();
