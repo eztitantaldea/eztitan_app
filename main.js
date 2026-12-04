@@ -336,18 +336,3 @@ function submitDokumentuaIngurunean_(jatorrizkoDatuak, dokumentuMota, ingurunea)
     throw errorea;
   }
 }
-
-/**
- * HTML txantiloia ebaluatu eta emandako aldagaiak bertan ezartzen ditu.
- * @param {string} txantiloiIzena Luzapenik gabeko txantiloi-izena.
- * @param {Object} [parametroak={}] Txantiloian ezarri beharreko aldagaiak.
- * @returns {string} Ebaluatutako HTML edukia.
- */
-function txertatu(txantiloiIzena, parametroak = {}) {
-  const txantiloia = HtmlService.createTemplateFromFile(txantiloiIzena);
-  Object.keys(parametroak).forEach(gakoa => {
-    txantiloia[gakoa] = parametroak[gakoa];
-  });
-
-  return txantiloia.evaluate().getContent();
-}
