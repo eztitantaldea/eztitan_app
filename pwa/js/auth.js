@@ -116,7 +116,7 @@ async function loadBudgetConfigAndInit() {
     ui.setSubmitButtonEnabled(state.dom.budgetSubmitButton, true);
     ui.setSubmitButtonEnabled(state.dom.invoiceSubmitButton, false);
     ui.setSubmitButtonEnabled(state.dom.contractSubmitButton, false);
-    ui.setSubmitButtonEnabled(state.dom.budgetSelectorButton, false);
+    ui.setSubmitButtonEnabled(state.dom.budgetSelectorButton, true);
     ui.clearStatusMessages();
   } catch (error) {
     state.documentApiReady = false;
