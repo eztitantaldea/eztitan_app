@@ -114,7 +114,7 @@ async function loadBudgetConfigAndInit() {
     price.initAllPricePreviews(config);
     state.documentApiReady = true;
     ui.setSubmitButtonEnabled(state.dom.budgetSubmitButton, true);
-    ui.setSubmitButtonEnabled(state.dom.invoiceSubmitButton, false);
+    ui.setSubmitButtonEnabled(state.dom.invoiceSubmitButton, true);
     ui.setSubmitButtonEnabled(state.dom.contractSubmitButton, false);
     ui.setSubmitButtonEnabled(state.dom.budgetSelectorButton, true);
     ui.clearStatusMessages();
