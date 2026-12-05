@@ -8,7 +8,7 @@
     <title>Eztitan</title>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="stylesheet" href="./styles.css?v=13">
-    <link rel="stylesheet" href="./form-styles.css">
+    <link rel="stylesheet" href="./form-styles.css?v=2">
   </head>
   <body>
     <section id="authScreen" class="auth-screen" aria-labelledby="authTitle">
@@ -430,7 +430,10 @@
             Aurrekontutik herria, probintzia, data, iraupena, ekipoa eta hautatutako aukerak kopiatuko dira.
             Bezeroaren datuak fakturan bete beharko dira.
           </p>
-          <div id="spinnerSeleccionPresupuesto" class="toast-spinner selector-presupuesto" role="status">Aurrekontuak kargatzen…</div>
+          <div class="selector-presupuesto-loading" role="status" style="display: flex; align-items: center; gap: 8px;">
+            <div id="spinnerSeleccionPresupuesto" class="toast-spinner selector-presupuesto" aria-hidden="true"></div>
+            <span>Aurrekontuak kargatzen…</span>
+          </div>
           <div id="listaPresupuestos" class="hidden"></div>
           <button id="cancelarSeleccionPresupuesto" class="menu-button cancel-menu-button" type="button">Utzi</button>
         </div>

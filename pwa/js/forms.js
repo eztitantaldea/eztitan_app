@@ -243,7 +243,7 @@ export function resetInvoiceForm() {
 
 export async function openBudgetSelector() {
   state.dom.budgetSelectorModal.classList.remove('hidden');
-  state.dom.budgetSelectorSpinner.classList.remove('hidden');
+  state.dom.budgetSelectorSpinner.parentElement.classList.remove('hidden');
   state.dom.budgetSelectorList.classList.add('hidden');
   state.dom.budgetSelectorList.replaceChildren();
 

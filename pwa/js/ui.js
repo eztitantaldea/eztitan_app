@@ -108,7 +108,7 @@ export function renderBudgetOptions(budgets) {
   const list = state.dom.budgetSelectorList;
   const { isProba } = state;
 
-  spinner.classList.add('hidden');
+  spinner.parentElement.classList.add('hidden');
   list.classList.remove('hidden');
   list.replaceChildren();
 
@@ -183,7 +183,7 @@ export function showBudgetSelectorError(message) {
   const spinner = state.dom.budgetSelectorSpinner;
   const list = state.dom.budgetSelectorList;
 
-  spinner.classList.add('hidden');
+  spinner.parentElement.classList.add('hidden');
   list.classList.remove('hidden');
   list.replaceChildren();
 
