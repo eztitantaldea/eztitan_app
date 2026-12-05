@@ -18,7 +18,7 @@ function inguruneaLortu_() {
 function doGet(e) {
   if (e.parameter.api === 'health') {
     return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, service: 'apps-script' }))
+      .createTextOutput(JSON.stringify({ ok: true, service: 'igor' }))
       .setMimeType(ContentService.MimeType.JSON)
   }
   if (e.parameter.api === 'config') {
@@ -161,6 +161,10 @@ function doPost(e) {
   }
 
   const targetEnvironment = request.action.endsWith('Test') ? 'PROBA' : environment;
+  Logger.log(request.data)
+  Logger.log(!request.data)
+  Logger.log(typeof request.data !== 'object')
+  Logger.log(Array.isArray(request.data)) 
   if (!request.data || typeof request.data !== 'object' || Array.isArray(request.data)) {
     return apiJsonOutput_({ ok: false, error: 'Document data must be a JSON object.' });
   }
