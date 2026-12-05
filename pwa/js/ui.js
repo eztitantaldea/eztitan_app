@@ -303,3 +303,38 @@ export function renderRadioOptions(container, values, groupName, suffix = '', la
     container.appendChild(wrapper);
   });
 }
+
+/* ---- Notificaciones tipo toast (pop-up superior) ---- */
+
+export function showToast(message, type = 'loading') {
+  const toast = document.getElementById('appToast');
+  const messageEl = document.getElementById('toastMessage');
+  const spinner = toast.querySelector('.toast-spinner');
+  const closeBtn = document.getElementById('toastClose');
+
+  // Reset de clases y estado
+  toast.className = 'toast';
+  toast.classList.add('show', type);
+
+  if (type === 'loading') {
+    spinner.style.display = 'block';
+    closeBtn.style.display = 'none';
+  } else {
+    spinner.style.display = 'none';
+    closeBtn.style.display = 'block';
+  }
+
+  messageEl.textContent = message;
+}
+
+export function hideToast() {
+  const toast = document.getElementById('appToast');
+  toast.classList.remove('show');
+}
+
+export function initToast() {
+  const closeBtn = document.getElementById('toastClose');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', hideToast);
+  }
+}

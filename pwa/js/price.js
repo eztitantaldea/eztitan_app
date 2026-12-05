@@ -54,12 +54,12 @@ export function initializePricePreview(config, documentType) {
     let soundExtraPrice = 0;
     if (options.soundExtra) {
       if (String(options.soundExtraPrice).trim() === '') {
-        throw new Error('Sartu sonorizazgo gehigarriaren prezioa.');
+        throw new Error('Sartu sonorizazio gehigarriaren prezioa.');
       }
 
       soundExtraPrice = Number(options.soundExtraPrice);
       if (!Number.isFinite(soundExtraPrice) || soundExtraPrice < 0) {
-        throw new Error('Sartu sonorizazgo gehigarriaren prezio baliozko bat.');
+        throw new Error('Sartu sonorizazio gehigarriaren prezio baliozko bat.');
       }
     }
 

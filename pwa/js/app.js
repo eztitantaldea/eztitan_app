@@ -11,6 +11,7 @@ import {
   closePdf,
   setAuthButtonEnabled,
   clearAuthenticatedUiState,
+  initToast,
 } from './ui.js';
 import {
   submitBudget,
@@ -56,6 +57,8 @@ state.dom = {
   pdfModal: document.getElementById('pdfModal'),
   pdfFrame: document.getElementById('pdfIframe'),
 };
+
+initToast();
 
 // ---------- Entorno ----------
 const { environment } = window.EZTITAN_CONFIG;
@@ -109,7 +112,7 @@ state.dom.googleSignInButton.addEventListener('click', async () => {
   try {
     await state.firebaseSignIn(state.firebaseAuth, state.googleProvider);
   } catch (error) {
-    setAuthStatus(`No se pudo iniciar sesión: ${error.message}`);
+    setAuthStatus(`Ezin izan da saioa hasi: ${error.message}`);
     state.dom.googleSignInButton.disabled = false;
   }
 });
@@ -119,7 +122,7 @@ state.dom.googleSignOutButton.addEventListener('click', async () => {
   try {
     await state.firebaseSignOut(state.firebaseAuth);
   } catch (error) {
-    setAuthStatus(`No se pudo cerrar la sesión: ${error.message}`);
+    setAuthStatus(`Ezin izan da saioa itxi: ${error.message}`);
   }
 });
 

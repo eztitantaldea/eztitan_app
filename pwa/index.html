@@ -25,7 +25,7 @@
     <div id="authApp" class="hidden">
       <header class="auth-header">
         <details id="accountMenu" class="account-menu">
-          <summary class="account-menu-trigger" aria-controls="accountMenuPanel">Cuenta</summary>
+          <summary class="account-menu-trigger" aria-controls="accountMenuPanel">Kontua</summary>
           <div id="accountMenuPanel" class="account-menu-panel">
             <span id="environmentBadge" class="environment-badge"></span>
             <span id="authUserEmail" class="account-menu-email"></span>
@@ -36,7 +36,7 @@
       <button id="btnMenu" class="menu-button hidden" type="button">☰ Menua</button>
       <main>
       <nav id="mainMenu" class="main-menu" aria-label="Dokumentu mota aukeratu">
-        <h1 class="visually-hidden">Eztitan dokumentuak</h1>
+        <h1 class="visually-hidden">Dokumentu motak</h1>
         <button id="btnPresupuesto" type="button">Aurrekontuak</button>
         <button id="btnFactura" type="button">Fakturak</button>
         <button id="btnContrato" type="button">Kontratuak</button>
@@ -444,6 +444,14 @@
         </div>
       </div>
     </div>
+    <div id="appToast" class="toast" role="status" aria-live="polite">
+      <div class="toast-left">
+        <div class="toast-spinner" aria-hidden="true"></div>
+        <span id="toastMessage">Sortzen…</span>
+      </div>
+      <button id="toastClose" class="toast-close" aria-label="Cerrar notificación">✕</button>
+    </div>
+
     <script src="./config.js"></script>
     <script type="module" src="./js/app.js?v=15"></script>
     <script>
@@ -451,7 +459,7 @@
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
             .then(registration => registration.update())
-            .catch(error => console.error('No se pudo registrar el service worker:', error));
+            .catch(error => console.error('Ezin izan da service workerra erregistratu:', error));
         });
       }
     </script>

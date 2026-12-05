@@ -12,7 +12,9 @@ import {
   dateForInput,
   addDocument,
   showPdf,
-  renderRadioOptions
+  renderRadioOptions,
+  showToast,
+  hideToast,
 } from './ui.js';
 import { loadBudgetConfig } from './api.js';
 
@@ -67,7 +69,7 @@ export async function submitDocument({
   if (!form.reportValidity()) return;
 
   submitButton.disabled = true;
-  status.textContent = pendingMessage;
+  showToast(pendingMessage, 'loading');
   try {
     const result = await postToAppsScript({
       action,
@@ -77,10 +79,12 @@ export async function submitDocument({
     });
     addDocument(documentType, result.data);
     if (onSuccess) onSuccess();
-    status.textContent = successMessage;
+    showToast(successMessage, 'success');
+    setTimeout(() => hideToast(), 3000);
     showPdf(result.data.viewUrl);
   } catch (error) {
-    status.textContent = `${errorPrefix}: ${error.message}`;
+    showToast(`Error: ${error.message}`, 'error');
+    setTimeout(() => hideToast(), 5000);
   } finally {
     submitButton.disabled = !state.documentApiReady;
   }
@@ -94,10 +98,10 @@ export function submitBudget() {
     submitButton: state.dom.budgetSubmitButton,
     status: state.dom.budgetStatus,
     pendingMessage: state.isProba
-      ? 'Generando presupuesto de prueba…'
-      : 'Generando presupuesto…',
-    successMessage: '¡Presupuesto creado!',
-    errorPrefix: 'No se pudo crear el presupuesto',
+      ? 'Aurrekontu-proba bat sortzen…'
+      : 'Aurrekontua sortzen…',
+    successMessage: 'Aurrekontua sortuta!',
+    errorPrefix: 'Ezinezkoa izan da aurrekontua sortzea',
     titleOptions: state.budgetTitleOptions,
     onSuccess: () => {
       state.budgetCache = null;
@@ -113,12 +117,12 @@ export function submitInvoice() {
     submitButton: state.dom.invoiceSubmitButton,
     status: state.dom.invoiceStatus,
     pendingMessage: state.isProba
-      ? 'Generando factura de prueba…'
-      : 'Generando factura…',
+      ? 'Faktura-proba bat sortzen…'
+      : 'Faktura sortzen…',
     successMessage: state.isProba
-      ? '¡Factura de prueba creada!'
-      : '¡Factura creada!',
-    errorPrefix: 'No se pudo crear la factura',
+      ? 'Faktura-proba sortuta!'
+      : 'Faktura sortuta!',
+    errorPrefix: 'Ezinezkoa izan da faktura sortzea',
     onSuccess: resetInvoiceForm,
   });
 }
@@ -131,12 +135,12 @@ export function submitContract() {
     submitButton: state.dom.contractSubmitButton,
     status: state.dom.contractStatus,
     pendingMessage: state.isProba
-      ? 'Generando contrato de prueba…'
-      : 'Generando contrato…',
+      ? 'Kontratu-proba bat sortzen…'
+      : 'Kontratua sortzen…',
     successMessage: state.isProba
-      ? '¡Contrato de prueba creado!'
-      : '¡Contrato creado!',
-    errorPrefix: 'No se pudo crear el contrato',
+      ? 'Kontratu-proba sortuta!'
+      : 'Kontratua sortuta!',
+    errorPrefix: 'Ezinezkoa izan da kontratua sortzea',
     validate: validateContractForm,
     prepareData: prepareContractData,
   });
@@ -171,11 +175,11 @@ export function validateContractSchedule() {
   const duration = radioValue('kontratua-iraupena');
   if (!duration) return false;
   if (!firstStart.value) {
-    firstStart.setCustomValidity('Introduce la hora de inicio del primer pase.');
+    firstStart.setCustomValidity('Hasiera-ordua sartu lehen paserako.');
     return false;
   }
   if (!firstEnd.value) {
-    firstEnd.setCustomValidity('Introduce la hora de fin del primer pase.');
+    firstEnd.setCustomValidity('Amaiera-ordua sartu lehen paserako.');
     return false;
   }
 
@@ -185,7 +189,7 @@ export function validateContractSchedule() {
   if (secondVisible && Boolean(secondStart.value) !== Boolean(secondEnd.value)) {
     const missingInput = secondStart.value ? secondEnd : secondStart;
     missingInput.setCustomValidity(
-      'Completa las horas de inicio y fin del segundo pase.'
+      'Bigarren paseko hasiera eta amaiera orduak bete.'
     );
     return false;
   }
@@ -206,7 +210,7 @@ export function validateContractSchedule() {
   const firstPassEnd = intervals[0].end;
   if (intervals.length === 2 && intervals[1].start < firstPassEnd) {
     secondStart.setCustomValidity(
-      'El segundo pase no puede empezar antes de que termine el primero.'
+      'Bigarren paseak ezin du lehenengoak amaitu baino lehenago hasi.'
     );
     return false;
   }
@@ -220,7 +224,7 @@ export function validateContractSchedule() {
   }, 0);
   if (Number(duration) * 60 !== totalMinutes) {
     firstStart.setCustomValidity(
-      `La duración total debe ser exactamente de ${duration} horas.`
+      `Denbora totala ${duration} ordukoa izan behar du.`
     );
     return false;
   }
@@ -260,7 +264,7 @@ export async function openBudgetSelector() {
   } catch (error) {
     const ui = await import('./ui.js');
     ui.showBudgetSelectorError(
-      `No se pudieron cargar los presupuestos: ${error.message}`
+      `Ezin izan dira aurrekontuak kargatu: ${error.message}`
     );
   }
 }
@@ -276,13 +280,13 @@ export async function loadBudgetForInvoice(budgetId) {
     const ui = await import('./ui.js');
     ui.showSection('formFaktura');
     state.dom.invoiceStatus.textContent = state.isProba
-      ? 'Presupuesto importado. Completa los datos del cliente para generar la factura de prueba.'
-      : 'Presupuesto importado. Completa los datos del cliente para generar la factura.';
+      ? 'Aurrekontua importatu da. Faktura-proba sortzeko, bezeroaren datuak bete.'
+      : 'Aurrekontua importatu da. Faktura sortzeko, bezeroaren datuak bete.';
   } catch (error) {
     state.dom.budgetSelectorModal.classList.remove('hidden');
     const ui = await import('./ui.js');
     ui.showBudgetSelectorError(
-      `No se pudo importar el presupuesto: ${error.message}`
+      `Ezin izan da aurrekontua inportatu: ${error.message}`
     );
   }
 }

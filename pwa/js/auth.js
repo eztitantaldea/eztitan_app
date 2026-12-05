@@ -33,7 +33,7 @@ export async function initializeFirebaseAuthentication() {
     authSdk.onAuthStateChanged(state.firebaseAuth, handleFirebaseUserChanged);
   } catch (error) {
     const ui = await import('./ui.js');
-    ui.setAuthStatus(`No se pudo preparar el inicio de sesión: ${error.message}`);
+    ui.setAuthStatus(`Ezin izan da saioaren hasiera prestatu: ${error.message}`);
     ui.setAuthButtonEnabled(state.dom.googleSignInButton, true);
   }
 }
@@ -78,7 +78,7 @@ async function handleFirebaseUserChanged(user) {
       typeof health.email !== 'string' ||
       health.email.toLowerCase() !== user.email.toLowerCase()
     ) {
-      throw new Error('Apps Script aún no confirma la autenticación. Publica primero la nueva versión del backend.');
+      throw new Error('Autentikazioa ez dago erabilgarri oraindik. Kaleratu lehenik backend berria.');
     }
 
     state.dom.authUserEmail.textContent = user.email;
@@ -95,7 +95,7 @@ async function handleFirebaseUserChanged(user) {
       try {
         await state.firebaseSignOut(state.firebaseAuth);
       } catch (signOutError) {
-        ui.setAuthStatus(`${error.message} No se pudo cerrar la sesión: ${signOutError.message}`);
+        ui.setAuthStatus(`${error.message} Ezin izan da saioa itxi: ${signOutError.message}`);
       }
     } else {
       ui.setAuthButtonEnabled(state.dom.googleSignInButton, false);
@@ -120,7 +120,7 @@ async function loadBudgetConfigAndInit() {
     ui.clearStatusMessages();
   } catch (error) {
     state.documentApiReady = false;
-    const msg = `No se pudieron cargar las tarifas: ${error.message}`;
+    const msg = `Ezin izan dira tarifak kargatu: ${error.message}`;
     ui.setStatusMessage(state.dom.budgetStatus, msg);
     ui.setStatusMessage(state.dom.invoiceStatus, msg);
     ui.setStatusMessage(state.dom.contractStatus, msg);
