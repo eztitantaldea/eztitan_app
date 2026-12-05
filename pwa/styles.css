@@ -365,8 +365,6 @@ p {
 #authApp .card textarea {
   box-sizing: border-box;
   max-width: 100%;
-  min-height: 48px;
-  padding: 10px 12px;
   font-size: clamp(1rem, 1.4vw, 1.125rem);
 }
 
@@ -378,9 +376,9 @@ p {
 }
 
 #authApp .card button {
-  min-height: 48px;
-  padding: 12px 16px;
-  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  min-height: 35px;
+  padding: 0px 16px;
+  font-size: clamp(0.9rem, 1.4vw, 1.125rem);
 }
 
 #authApp .card .checkbox-option {
@@ -397,7 +395,7 @@ p {
 #authApp .card .checkbox-group input[type="checkbox"]:checked + .checkbox-option::after {
   top: -1px;
   font-size: 20px;
-  margin: -1px 0 0 -35px;
+  margin: -1px 0 0 -37px;
 }
 
 #authApp .card .radio-option {

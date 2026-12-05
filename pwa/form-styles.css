@@ -84,7 +84,7 @@ body {
   }
 
   .checkbox-option-inner {
-    margin: 0px 0px 40px 35px;
+    margin: 0px 0px 20px 35px;
   }
 
   .radio-option-inner {
@@ -230,8 +230,11 @@ body {
   }
 
   .checkbox-with-input .sonExtraInput {
-    width: 150px;
-    margin: 0px 0px 40px 0px;
+    width: 80px;
+    margin: 0;
+    padding: 0px;
+    min-height: 25.2px;
+    margin-bottom: 20px;
   }
 
   .fechas-group {
@@ -271,7 +274,7 @@ body {
   }
 
   .money {
-    margin: 0px 0px 40px 0px;
+    margin: 0px 0px 20px 0px;
   }
 
   .flex-row-title {
@@ -285,7 +288,7 @@ body {
     display: flex;
     justify-content: space-between; /* izquierda y derecha */
     align-items: center;
-    margin-bottom: 40px;
+    margin-bottom: 20px;
   }
 
   .flex-row-option .checkbox-option-inner {
@@ -853,9 +856,7 @@ body {
     select,
     textarea {
       box-sizing: border-box;
-      width: 100%;
       max-width: 100%;
-      min-height: 48px;
       font-size: 18px;
     }
 
@@ -949,7 +950,7 @@ body {
 
     .flex-row-option {
       flex-wrap: wrap;
-      justify-content: flex-start;
+      justify-content: space-between;
       gap: 10px;
       margin-bottom: 18px;
     }
@@ -961,7 +962,7 @@ body {
     }
 
     .checkbox-option-inner {
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .flex-row-option .checkbox-option-inner {
@@ -986,18 +987,21 @@ body {
     }
 
     .checkbox-with-input {
-      flex-wrap: wrap;
-      gap: 8px 12px;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 20px;
     }
 
     .checkbox-with-input .sonExtraInput {
-      width: min(220px, 52vw);
-      min-height: 48px;
-      margin: 0 0 16px;
+      width: 80px;
+      margin: 0;
+      padding: 0px 12px;
+      min-height: 25.2px;
+      margin-bottom: 20px;
     }
 
     .money {
-      margin: 0 0 16px;
+      margin: 0 0 20px;
     }
 
     .price-preview {
