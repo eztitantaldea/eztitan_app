@@ -384,7 +384,6 @@ p {
 }
 
 #authApp .card .checkbox-option {
-  padding-left: 24px;
   font-size: clamp(1.125rem, 1.5vw, 1.25rem);
   line-height: 1.4;
 }

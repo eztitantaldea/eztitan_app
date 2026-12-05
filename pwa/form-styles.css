@@ -77,7 +77,6 @@ body {
 
   .checkbox-option {
     position: relative;
-    padding-left: 50px; /* espacio para el nuevo checkbox */
     cursor: pointer;
     font-size: 38px; /* tamaño de texto grande */
     user-select: none;
@@ -294,7 +293,7 @@ body {
   }
 
   .pdf-toggle {
-    width: 200px;
+    width: auto;
     padding: 12px 24px;
     font-size: 30px;
     font-weight: 500;
