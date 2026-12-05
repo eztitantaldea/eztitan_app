@@ -357,7 +357,7 @@ p {
 }
 
 #authApp .card .label-title {
-  margin-bottom: 12px;
+  margin-bottom: 20px;
 }
 
 #authApp .card input:not([type="checkbox"]):not([type="radio"]),
@@ -421,7 +421,6 @@ p {
 
   .main-menu button {
     width: 80vw;
-    min-height: 80px;
   }
 
   #authApp .main-menu {

@@ -717,6 +717,7 @@ body {
   }
 
   #modalSeleccionPresupuesto{
+    max-width: min(100vw, 875px) !important;
     position: fixed;
     inset:0;
     background-color: rgba(0,0,0,0.5);
@@ -879,10 +880,10 @@ body {
       width: 80vw;
       max-width: 420px;
       max-height: none;
-      min-height: clamp(72px, 12vh, 100px);
+      min-height: 30% !important;
       aspect-ratio: auto;
       padding: 16px;
-      font-size: clamp(20px, 5vw, 28px);
+      font-size: clamp(40px, 5vw, 28px);
     }
 
     #btnMenu {
@@ -1217,7 +1218,7 @@ body {
 
     .pase-button {
       width: 44px;
-      min-height: 48px;
+      min-height: 100% !important;
       height: 48px;
       padding: 0;
       font-size: 20px;
