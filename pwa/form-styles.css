@@ -89,7 +89,7 @@ body {
   }
 
   .radio-option-inner {
-    margin: 0px 0px 40px 0px;
+    margin: 0;
   }
 
 
@@ -260,7 +260,7 @@ body {
     display: flex;
     align-items: center;
     gap: 20px;       /* espacio entre el radio y el texto */
-    margin-bottom: 12px;
+    margin-bottom: 20px;
     font-size: 32px; /* tamaño grande como Google Forms */
   }
 
@@ -279,7 +279,7 @@ body {
     display: flex;
     justify-content: space-between; /* izquierda y derecha */
     align-items: center;
-    margin-bottom: 50px; /* espacio con las opciones */
+    margin-bottom: 10px; /* espacio con las opciones */
   }
 
   .flex-row-option {
