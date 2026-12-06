@@ -142,6 +142,21 @@ function doPost(e) {
     }
   }
 
+  if (request.action === 'deleteDocument') {
+    if (!request.data || typeof request.data.id !== 'string' || !request.data.id.trim()) {
+      return apiJsonOutput_({ ok: false, error: 'A document id is required.' });
+    }
+    try {
+      deleteDokumentua(request.data.id);
+      return apiJsonOutput_({ ok: true });
+    } catch (error) {
+      return apiJsonOutput_({
+        ok: false,
+        error: error && error.message ? error.message : 'Could not delete document.'
+      });
+    }
+  }
+
   let documentType;
   switch (request.action) {
     case 'submitBudget':

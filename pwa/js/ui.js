@@ -4,6 +4,7 @@
  */
 
 import { state } from './state.js';
+import { postToAppsScript } from './api.js';
 
 export function setAuthStatus(message, type = 'info') {
   const el = state.dom.authStatus;
@@ -103,7 +104,26 @@ export function addDocument(documentType, file) {
     window.open(file.downloadUrl, '_blank', 'noopener');
   });
 
-  actions.append(viewButton, downloadButton);
+  const deleteButton = document.createElement('button');
+  deleteButton.type = 'button';
+  deleteButton.className = 'pdf-action-button delete-action-button';
+  deleteButton.dataset.action = 'delete';
+  deleteButton.title = 'Ezabatu dokumentua';
+  deleteButton.innerHTML = '<svg class="pdf-action-icon delete-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 14H7L6 7zm3-4h6l1 2H8l1-2z" fill="currentColor"/></svg>';
+  deleteButton.addEventListener('click', async () => {
+    if (!confirm('Ziur zaude dokumentua ezabatu nahi duzula?')) return;
+    try {
+      await postToAppsScript({ action: 'deleteDocument', data: { id: file.id } });
+      row.remove();
+      if (!items.children.length) {
+        list.classList.add('hidden');
+      }
+    } catch (error) {
+      alert(`Ezin izan da dokumentua ezabatu: ${error.message}`);
+    }
+  });
+
+  actions.append(viewButton, downloadButton, deleteButton);
   row.append(name, actions);
   items.prepend(row);
   list.classList.remove('hidden');
