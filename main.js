@@ -176,10 +176,6 @@ function doPost(e) {
   }
 
   const targetEnvironment = request.action.endsWith('Test') ? 'PROBA' : environment;
-  Logger.log(request.data)
-  Logger.log(!request.data)
-  Logger.log(typeof request.data !== 'object')
-  Logger.log(Array.isArray(request.data)) 
   if (!request.data || typeof request.data !== 'object' || Array.isArray(request.data)) {
     return apiJsonOutput_({ ok: false, error: 'Document data must be a JSON object.' });
   }
