@@ -275,7 +275,7 @@ export async function loadBudgetForInvoice(budgetId) {
   state.dom.budgetSelectorModal.classList.add('hidden');
   showSection('formFaktura');
   showToast(
-    state.isProba ? 'Faktura-proba datuak kargatzen…' : 'Faktura datuak kargatzen…',
+    'Datuak kargatzen…',
     'loading'
   );
   try {
@@ -284,9 +284,6 @@ export async function loadBudgetForInvoice(budgetId) {
       data: { id: budgetId },
     });
     populateInvoiceFromBudget(result.data);
-    state.dom.invoiceStatus.textContent = state.isProba
-      ? 'Aurrekontua importatu da. Faktura-proba sortzeko, bezeroaren datuak bete.'
-      : 'Aurrekontua importatu da. Faktura sortzeko, bezeroaren datuak bete.';
   } catch (error) {
     state.dom.budgetSelectorModal.classList.remove('hidden');
     showBudgetSelectorError(
