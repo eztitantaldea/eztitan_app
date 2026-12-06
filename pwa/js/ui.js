@@ -91,14 +91,14 @@ export function addDocument(documentType, file) {
   viewButton.type = 'button';
   viewButton.className = 'pdf-action-button';
   viewButton.dataset.action = 'view';
-  viewButton.textContent = 'Ikusi';
+  viewButton.innerHTML = '<svg class="pdf-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-7 0-10 7-10 7s3 7 10 7 10-7 10-7-3-7-10-7zm0 12a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z" fill="currentColor"/></svg>';
   viewButton.addEventListener('click', () => showPdf(file.viewUrl));
 
   const downloadButton = document.createElement('button');
   downloadButton.type = 'button';
   downloadButton.className = 'pdf-action-button';
   downloadButton.dataset.action = 'download';
-  downloadButton.textContent = 'Deskargatu';
+  downloadButton.innerHTML = '<svg class="pdf-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3h2zM5 19h14v2H5z" fill="currentColor"/></svg>';
   downloadButton.addEventListener('click', () => {
     window.open(file.downloadUrl, '_blank', 'noopener');
   });

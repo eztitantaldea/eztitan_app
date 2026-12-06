@@ -360,7 +360,7 @@ body {
   .price-preview-breakdown dt,
   .price-preview-breakdown dd {
     margin: 0;
-    font-size: 28px;
+    font-size: 18px;
   }
 
   .price-preview-breakdown dd {
@@ -382,7 +382,7 @@ body {
 
   .price-preview-breakdown .price-preview-total dt,
   .price-preview-breakdown .price-preview-total dd {
-    font-size: 34px;
+    font-size: 21px;
   }
 
   .sonExtraInput:disabled {
@@ -1110,7 +1110,6 @@ body {
     .faktura-item,
     .presupuesto-item {
       align-items: stretch;
-      flex-direction: column;
       gap: 12px;
       padding: 14px;
       font-size: 18px;
