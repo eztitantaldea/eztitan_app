@@ -79,7 +79,7 @@ function handleGet(e) {
   var ekintza = e.parameter.action;
   if (!ekintza) {
     return ContentService
-      .createTextOutput('La interfaz de Apps Script está desactivada; utiliza la PWA de EZTitan.')
+      .createTextOutput('Apps Script interfazea desaktibatu da')
       .setMimeType(ContentService.MimeType.TEXT);
   }
 
