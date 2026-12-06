@@ -13,6 +13,8 @@ import {
   addDocument,
   showPdf,
   renderRadioOptions,
+  showSection,
+  showBudgetSelectorError,
   showToast,
   hideToast,
 } from './ui.js';
@@ -271,23 +273,27 @@ export async function openBudgetSelector() {
 
 export async function loadBudgetForInvoice(budgetId) {
   state.dom.budgetSelectorModal.classList.add('hidden');
+  showSection('formFaktura');
+  showToast(
+    state.isProba ? 'Faktura-proba datuak kargatzen…' : 'Faktura datuak kargatzen…',
+    'loading'
+  );
   try {
     const result = await postToAppsScript({
       action: 'getBudget',
       data: { id: budgetId },
     });
     populateInvoiceFromBudget(result.data);
-    const ui = await import('./ui.js');
-    ui.showSection('formFaktura');
     state.dom.invoiceStatus.textContent = state.isProba
       ? 'Aurrekontua importatu da. Faktura-proba sortzeko, bezeroaren datuak bete.'
       : 'Aurrekontua importatu da. Faktura sortzeko, bezeroaren datuak bete.';
   } catch (error) {
     state.dom.budgetSelectorModal.classList.remove('hidden');
-    const ui = await import('./ui.js');
-    ui.showBudgetSelectorError(
+    showBudgetSelectorError(
       `Ezin izan da aurrekontua inportatu: ${error.message}`
     );
+  } finally {
+    hideToast();
   }
 }
 

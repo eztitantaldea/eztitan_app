@@ -23,6 +23,7 @@ export async function initializeFirebaseAuthentication() {
     const app = appSdk.initializeApp(window.EZTITAN_CONFIG.firebase);
     state.firebaseAuth = authSdk.getAuth(app);
     state.googleProvider = new authSdk.GoogleAuthProvider();
+    state.googleProvider.setCustomParameters({ prompt: 'select_account' });
     state.firebaseSignIn = authSdk.signInWithPopup;
     state.firebaseSignOut = authSdk.signOut;
 
@@ -33,7 +34,7 @@ export async function initializeFirebaseAuthentication() {
     authSdk.onAuthStateChanged(state.firebaseAuth, handleFirebaseUserChanged);
   } catch (error) {
     const ui = await import('./ui.js');
-    ui.setAuthStatus(`Ezin izan da saioaren hasiera prestatu: ${error.message}`);
+    ui.setAuthStatus(`Ezin izan da saioaren hasiera prestatu: ${error.message}`, 'error');
     ui.setAuthButtonEnabled(state.dom.googleSignInButton, true);
   }
 }
@@ -55,7 +56,7 @@ async function handleFirebaseUserChanged(user) {
     state.dom.authScreen.classList.remove('hidden');
     ui.setAuthButtonEnabled(state.dom.googleSignInButton, !!state.firebaseAuth);
     forms.clearAuthenticatedUiState();
-    ui.setAuthStatus(state.authNotice);
+    ui.setAuthStatus(state.authNotice, 'error');
     state.authNotice = '';
     return;
   }
@@ -66,7 +67,6 @@ async function handleFirebaseUserChanged(user) {
 
   state.currentFirebaseUser = user;
   ui.setAuthStatus('');
-  ui.setAuthButtonEnabled(state.dom.googleSignInButton, true);
 
   try {
     const health = await postToAppsScript({ action: 'health', data: {} });
@@ -89,16 +89,16 @@ async function handleFirebaseUserChanged(user) {
   } catch (error) {
     state.dom.authApp.classList.add('hidden');
     state.dom.authScreen.classList.remove('hidden');
-    ui.setAuthStatus(error.message);
-    if (error.message.includes('no está autorizada')) {
+    ui.setAuthStatus(error.message, 'error');
+    if (error.message.includes('ez dago baimendua')) {
       state.authNotice = error.message;
       try {
         await state.firebaseSignOut(state.firebaseAuth);
       } catch (signOutError) {
-        ui.setAuthStatus(`${error.message} Ezin izan da saioa itxi: ${signOutError.message}`);
+        ui.setAuthStatus(`${error.message} Ezin izan da saioa itxi: ${signOutError.message}`, 'error');
       }
     } else {
-      ui.setAuthButtonEnabled(state.dom.googleSignInButton, false);
+      ui.setAuthButtonEnabled(state.dom.googleSignInButton, true);
     }
   }
 }

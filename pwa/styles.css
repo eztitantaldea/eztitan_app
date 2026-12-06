@@ -187,6 +187,52 @@ p {
   opacity: 0.6;
 }
 
+.auth-button.loading .auth-button-label {
+  display: none;
+}
+
+.auth-button.loading .auth-button-spinner {
+  display: inline-block;
+}
+
+#authStatus {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+#authStatus.error {
+  background: #fdecec;
+  color: #b3261e;
+  border: 1px solid #f5c2c2;
+}
+
+#authStatus.info {
+  background: #e8f0fe;
+  color: #1a4ea6;
+  border: 1px solid #bcd4f8;
+}
+
+.auth-button-spinner {
+  display: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: authSpin 0.8s linear infinite;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+@keyframes authSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .auth-header {
   position: fixed;
   z-index: 30;
@@ -328,7 +374,7 @@ p {
 }
 
 #authApp .card {
-  width: min(100%, 875px);
+  width: min(100%);
   max-width: min(90vw, 875px);
 }
 

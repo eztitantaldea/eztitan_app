@@ -107,13 +107,13 @@ state.dom.menuButton.addEventListener('click', () => {
 // ---------- Auth ----------
 state.dom.googleSignInButton.addEventListener('click', async () => {
   state.authNotice = '';
-  state.dom.googleSignInButton.disabled = true;
+  setAuthButtonEnabled(state.dom.googleSignInButton, false);
   setAuthStatus('');
   try {
     await state.firebaseSignIn(state.firebaseAuth, state.googleProvider);
   } catch (error) {
-    setAuthStatus(`Ezin izan da saioa hasi: ${error.message}`);
-    state.dom.googleSignInButton.disabled = false;
+    setAuthStatus(`Ezin izan da saioa hasi: ${error.message}`, 'error');
+    setAuthButtonEnabled(state.dom.googleSignInButton, true);
   }
 });
 
@@ -122,7 +122,7 @@ state.dom.googleSignOutButton.addEventListener('click', async () => {
   try {
     await state.firebaseSignOut(state.firebaseAuth);
   } catch (error) {
-    setAuthStatus(`Ezin izan da saioa itxi: ${error.message}`);
+    setAuthStatus(`Ezin izan da saioa itxi: ${error.message}`, 'error');
   }
 });
 

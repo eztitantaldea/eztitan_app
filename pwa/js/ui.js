@@ -5,10 +5,14 @@
 
 import { state } from './state.js';
 
-export function setAuthStatus(message) {
+export function setAuthStatus(message, type = 'info') {
   const el = state.dom.authStatus;
-  el.textContent = message;
-  el.classList.toggle('hidden', !message);
+  const hasMessage = !!message;
+  const prefix = type === 'error' ? '❌ ' : '';
+  el.textContent = hasMessage ? prefix + message : '';
+  el.classList.toggle('hidden', !hasMessage);
+  el.classList.toggle('error', hasMessage && type === 'error');
+  el.classList.toggle('info', hasMessage && type === 'info');
 }
 
 export function setStatusMessage(el, message) {
@@ -44,6 +48,11 @@ export function setSubmitButtonEnabled(button, enabled) {
 
 export function setAuthButtonEnabled(button, enabled) {
   button.disabled = !enabled;
+  if (enabled) {
+    button.classList.remove('loading');
+  } else {
+    button.classList.add('loading');
+  }
 }
 
 /**
@@ -172,7 +181,7 @@ export function renderBudgetOptions(budgets) {
     } else {
       button.disabled = true;
       button.classList.add('opcion-presupuesto-ez-erabilgarria');
-      summary.textContent = 'Ezin dira aurrekontu honetako datuak fakturara inportatu.';
+      summary.textContent = 'Ezin dira datuak inportatu.';
     }
     button.appendChild(summary);
     list.appendChild(button);

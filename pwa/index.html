@@ -16,7 +16,8 @@
         <h1 id="authTitle"><img src="./logo.svg?v=13" alt="Eztitan"></h1>
         <p>Aurrekontuak, fakturak eta kontratuak kudeatzeko aplikazioa</p>
         <button id="googleSignInButton" class="auth-button" type="button" disabled>
-          Saioa hasi Google-ekin
+          <span class="auth-button-label">Saioa hasi Google-ekin</span>
+          <span class="auth-button-spinner" aria-hidden="true"></span>
         </button>
         <p id="authStatus" class="hidden" role="status" aria-live="polite"></p>
       </div>
@@ -427,8 +428,8 @@
         <div class="field apartado" style="display: flex; flex-direction: column; gap: 20px; align-items: center; width: min(500px, 90vw); max-height: 80vh; overflow-y: auto;">
           <h2 id="selectorPresupuestoTitle">Aukeratu aurrekontua</h2>
           <p class="selector-presupuesto-info">
-            Aurrekontutik herria, probintzia, data, iraupena, ekipoa eta hautatutako aukerak kopiatuko dira.
-            Bezeroaren datuak fakturan bete beharko dira.
+            Herria, probintzia, data, iraupena, ekipoa eta hautatutako aukerak kopiatuko dira.
+            Bezeroaren datuak bete behar dira.
           </p>
           <div class="selector-presupuesto-loading" role="status" style="display: flex; align-items: center; gap: 8px;">
             <div id="spinnerSeleccionPresupuesto" class="toast-spinner selector-presupuesto" aria-hidden="true"></div>

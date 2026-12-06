@@ -202,13 +202,13 @@ function apiEnvironmentLortu_(request) {
 
 function firebaseUserEmailLortu_(idToken) {
   if (typeof idToken !== 'string' || !idToken.trim() || idToken.length > 10000) {
-    throw new Error('Inicia sesión con Google para continuar.');
+    throw new Error('Hasi saioa Google-en jarraitzeko.');
   }
 
   const properties = PropertiesService.getScriptProperties();
   const apiKey = properties.getProperty('FIREBASE_WEB_API_KEY');
   if (!apiKey) {
-    throw new Error('La autenticación aún no está configurada en Apps Script.');
+    throw new Error('Baimentzea ez dago oraindik konfiguratuta Apps Script-en.');
   }
   const allowedEmails = firebaseAllowedEmailsLortu_();
 
@@ -222,14 +222,14 @@ function firebaseUserEmailLortu_(idToken) {
     }
   );
   if (response.getResponseCode() !== 200) {
-    throw new Error('La sesión de Google no es válida o ha caducado. Inicia sesión de nuevo.');
+    throw new Error('Google-ren saioa ez da baliozkoa edo iraungi egin da. Hasi saioa berriro.');
   }
 
   let identity;
   try {
     identity = JSON.parse(response.getContentText());
   } catch (error) {
-    throw new Error('Firebase devolvió una respuesta de identidad no válida.');
+    throw new Error('Firebase-k baliozkotu gabeko identitate-erantzuna itzuli du.');
   }
 
   const user = identity && Array.isArray(identity.users) ? identity.users[0] : null;
@@ -240,10 +240,10 @@ function firebaseUserEmailLortu_(idToken) {
     Array.isArray(user.providerUserInfo) &&
     user.providerUserInfo.some(provider => provider.providerId === 'google.com');
   if (!email || user.emailVerified !== true || !isGoogleUser) {
-    throw new Error('Inicia sesión con una cuenta Google verificada.');
+    throw new Error('Hasi saioa Google-eko kontu baieztatu batekin.');
   }
   if (!allowedEmails.includes(email)) {
-    throw new Error('Esta cuenta Google no está autorizada para usar EZTitan.');
+    throw new Error('Kontu hau ez dago baimendua.');
   }
 
   return email;
@@ -253,7 +253,7 @@ function firebaseAllowedEmailsLortu_() {
   const allowedEmailsValue =
     PropertiesService.getScriptProperties().getProperty('AUTHORIZED_EMAILS');
   if (!allowedEmailsValue) {
-    throw new Error('No hay cuentas autorizadas configuradas en Apps Script.');
+    throw new Error('Apps Script-en ez dago baimendutako konturik konfiguratuta.');
   }
 
   const allowedEmails = [...new Set(
@@ -263,7 +263,7 @@ function firebaseAllowedEmailsLortu_() {
       .filter(email => email.includes('@'))
   )];
   if (!allowedEmails.length) {
-    throw new Error('AUTHORIZED_EMAILS no contiene cuentas válidas.');
+    throw new Error('AUTHORIZED_EMAILS-ek ez du baliozko konturik.');
   }
   return allowedEmails;
 }
