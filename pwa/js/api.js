@@ -14,12 +14,6 @@ export async function postToAppsScript({ action, data, idToken }) {
   // idToken se pasa por parámetro pero también se puede refrescar si hace falta
   const token = idToken || (await state.currentFirebaseUser.getIdToken());
 
-
-  console.log({
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-    body: JSON.stringify({ ...data, action, environment, idToken: token }),
-  })
   const response = await fetch(appsScriptUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
@@ -33,7 +27,6 @@ export async function postToAppsScript({ action, data, idToken }) {
   let result;
   try {
     result = await response.json();
-    console.log(result)
   } catch (error) {
     throw new Error('Apps Script no devolvió JSON; revisa que la implementación esté actualizada.');
   }
